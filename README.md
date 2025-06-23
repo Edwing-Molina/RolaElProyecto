@@ -1,93 +1,91 @@
-# Proyecto Citas Medicas
+**Proyecto de Ingeniería de Software: Sistema de Citas Médicas**
 
+**1\. Resumen del Proyecto**
 
+El objetivo de este proyecto es diseñar, desarrollar e implementar un sistema completo para la gestión de citas médicas. Los estudiantes trabajarán en equipos para construir una aplicación móvil con **Flutter** que se comunicará con un **backend desarrollado en PHP**. El proyecto simula un ciclo de desarrollo rápido en un entorno profesional, con una duración de **dos semanas**.
 
-## Getting started
+La colaboración es clave: todo el código fuente deberá ser gestionado a través del repositorio GitLab proporcionado y se espera que todos los miembros del equipo realicen contribuciones significativas al código.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+**2\. Objetivos de Aprendizaje**
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Al completar este proyecto, los estudiantes habrán adquirido experiencia práctica en:
 
-## Add your files
+- **Desarrollo Full-Stack:** Comprender la interacción entre un cliente (móvil) y un servidor (backend).
+- **Creación y Consumo de APIs REST:** Diseñar y construir una API RESTful en PHP y consumirla desde una aplicación Flutter.
+- **Desarrollo Móvil Multiplataforma:** Crear una interfaz de usuario funcional y atractiva con el framework Flutter.
+- **Gestión de Bases de Datos:** Diseñar un esquema de base de datos relacional (MySQL) y manipular datos utilizando PHP.
+- **Control de Versiones y Colaboración:** Utilizar Git para gestionar el código fuente en un entorno de equipo, manejando ramas y fusiones.
+- **Gestión de Proyectos Ágiles:** Planificar y ejecutar un proyecto de software en un sprint corto de dos semanas.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+**3\. Tecnología (Stack)**
 
-```
-cd existing_repo
-git remote add origin https://repositorio.uady.mx/generales/proyecto_citas_medicas.git
-git branch -M main
-git push -uf origin main
-```
+- **Backend:** PHP 8.2 (Usando Laravel).
+- **Base de Datos:** MySQL.
+- **Frontend:** Flutter 3.x.
+- **Servidor Web (para desarrollo local):** XAMPP, WAMP, MAMP o el servidor web integrado de PHP.
+- **Control de Versiones:** Git y GitHub/GitLab.
+- **Herramienta de Pruebas de API:** Postman o Insomnia.
 
-## Integrate with your tools
+**4\. Requisitos Funcionales del Sistema**
 
-- [ ] [Set up project integrations](https://repositorio.uady.mx/generales/proyecto_citas_medicas/-/settings/integrations)
+El sistema debe tener dos roles principales: **Paciente** y **Médico**.
 
-## Collaborate with your team
+**Módulo de Autenticación y Usuarios**
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+- Registro de nuevos usuarios (pacientes).
+- Inicio de sesión (Login) para pacientes y médicos.
+- Cierre de sesión (Logout).
+- El sistema debe diferenciar las capacidades de un paciente y un médico una vez autenticados.
 
-## Test and Deploy
+**Módulo de Pacientes**
 
-Use the built-in continuous integration in GitLab.
+- Ver su perfil y editar su información básica.
+- Buscar médicos por especialidad.
+- Ver la lista de médicos disponibles y sus horarios.
+- Agendar una nueva cita con un médico en un horario disponible.
+- Ver una lista de sus citas futuras.
+- Ver un historial de sus citas pasadas.
+- Cancelar una cita futura (con al menos 24 horas de antelación).
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+**Módulo de Médicos**
 
-***
+- Ver su perfil y gestionar su información (especialidad, consultorio, etc.).
+- Definir y gestionar sus horarios de trabajo disponibles para citas.
+- Ver una lista de sus citas programadas para el día/semana.
+- Marcar una cita como "Completada".
 
-# Editing this README
+**5\. Plan de Trabajo Sugerido (Sprint de 2 Semanas)**
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+**Semana 1: Backend y Base de Datos (Foco en la API)**
 
-## Suggestions for a good README
+- **Días 1-2: Planificación y Diseño de la Base de Datos**
+  - **Tarea:** Definir las tablas necesarias (usuarios, medicos, pacientes, citas, especialidades, horarios). Diseñar el esquema relacional.
+- **Días 3-5: Desarrollo de la API RESTful**
+  - **Tarea:** Crear los _endpoints_ (rutas) en PHP para las operaciones CRUD (Crear, Leer, Actualizar, Borrar) de los módulos principales.
+    - POST /api/register
+    - POST /api/login
+    - GET /api/medicos?especialidad={id}
+    - GET /api/citas?paciente_id={id}
+    - POST /api/citas
+    - DELETE /api/citas/{id}
+- **Días 6-7: Pruebas y Documentación de la API**
+  - **Tarea:** Probar cada _endpoint_ con Postman/Insomnia para asegurar su correcto funcionamiento. Documentar cómo usar cada ruta usando swagger.
+  - **Entregable Semana 1:** Repositorio de GitHub con todo el código del backend. Una colección de Postman o un archivo de definición de la API que permita probarla.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+**Semana 2: Frontend (Foco en Flutter) y Conexión**
 
-## Name
-Choose a self-explaining name for your project.
+- **Días 8-10: Diseño y Creación de Vistas en Flutter**
+  - **Tarea:** Desarrollar las pantallas principales de la aplicación móvil (Login, Registro, Pantalla Principal, Búsqueda de Médicos, Perfil, Mis Citas).
+- **Días 11-13: Integración Frontend-Backend**
+  - **Tarea:** Intregrar los endpoints del Backend en las vistas del Frontend. Gestionar el estado de la aplicación (cargando, error, datos recibidos).
+- **Día 14: Pruebas Finales y Empaquetado**
+  - **Tarea:** Realizar pruebas de extremo a extremo (desde el registro de un usuario hasta la creación de una cita). Corregir errores finales. Preparar una demo del proyecto.
+  - **Entregable Final:** Repositorio de GitLab actualizado con el código completo (backend y frontend) y un video corto (2-3 minutos) demostrando el funcionamiento de la aplicación.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+**6\. Criterios de Evaluación**
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- **Funcionalidad (30%):** El sistema cumple con los requisitos funcionales definidos. Solo se considerarán para evaluación las vistas del Frontend que tengan integración completa con el Backend.
+- **Calidad del Código (30%):** El código está bien estructurado, es legible, está comentado y sigue buenas prácticas tanto en PHP como en Flutter.
+- **Diseño de la API y la Base de Datos (15%):** La API es coherente y sigue los principios REST. El esquema de la base de datos es eficiente y normalizado.
+- **Colaboración en Equipo (15%):** El historial de git muestra contribuciones claras y consistentes de todos los miembros del equipo.
+- **Experiencia de Usuario (UX/UI) (10%):** La aplicación móvil es intuitiva, fácil de usar y visualmente agradable.
