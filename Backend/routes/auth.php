@@ -10,8 +10,6 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 
-//Falta agregar controlador y rutas para manejar autorizacion mediante tokens para que funcione correctamente en una aplicacion mobile 
-
 Route::middleware('guest')->group(function () {
     Route::post('/register', [RegisteredUserController::class, 'store'])
         ->name('register');
@@ -29,10 +27,6 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth:sanctum')->group(function () { 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
-
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    })->name('user.show'); 
 });
 
 Route::middleware(['auth:sanctum', 'signed', 'throttle:6,1'])->group(function () {

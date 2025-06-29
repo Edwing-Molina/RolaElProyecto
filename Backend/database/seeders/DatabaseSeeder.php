@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
         $userDoctor = User::factory()->create([
             'name' => 'Test User Doctor',
             'email' => 'testDoctor@example.com',
-            'phone' => '9999999999',
+            'phone' => '9999999998',
             'password' => 'password'
         ]);
         $userDoctor->assignRole('doctor');
