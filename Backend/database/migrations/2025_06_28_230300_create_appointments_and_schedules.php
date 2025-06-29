@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\AppointmentStatus;
+use App\Enums\DayOfWeek;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -15,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('doctor_id')->constrained('doctors');
             $table->foreignId('clinic_id')->constrained('doctor_clinic');
-            $table->enum('day_of_week', ['Lunes','Martes', 'Miercoles', 'Jueves','Viernes','Sabado','Domingo']);
+            $table->enum('day_of_week', DayOfWeek::toArray());
             $table->time('start_time_pattern');
             $table->time('end_time_pattern');
             $table->integer('slot_duration_minutes');
@@ -39,11 +41,11 @@ return new class extends Migration
             $table->unique(['doctor_id', 'clinic_id', 'date', 'start_time']);
         });
 
-        Schema::create('cites', function (Blueprint $table) {
+        Schema::create('appointments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('patient_id')->constrained('patients');
             $table->foreignId('available_schedule_id')->constrained('available_schedules');
-            $table->enum('status',['pendiente','completado','cancelada'])->default('pendiente');
+            $table->enum('status',AppointmentStatus::toArray())->default(AppointmentStatus::Pendiente->value);
             $table->softDeletes();
             $table->timestamps();
         });
@@ -56,6 +58,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('doctor_work_patterns');
         Schema::dropIfExists('available_schedules');
-        Schema::dropIfExists('cites');
+        Schema::dropIfExists('appointments');
     }
 };
