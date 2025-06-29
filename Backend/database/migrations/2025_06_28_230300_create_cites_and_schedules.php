@@ -43,7 +43,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('patient_id')->constrained('patients');
             $table->foreignId('available_schedule_id')->constrained('available_schedules');
-            $table->enum('status',['pendiente','completada','cancelada'])->default('pendiente');
+            $table->enum('status',['pendiente','completado','cancelada'])->default('pendiente');
             $table->softDeletes();
             $table->timestamps();
         });
