@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -17,6 +18,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->name('login');
 
+    Route::post('mobile/login',[AuthController::class, 'login'])->name('api.mobile.login');
+
     Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
         ->name('password.email');
 
@@ -27,6 +30,12 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth:sanctum')->group(function () { 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
+    
+    Route::post('/mobile/logout', [AuthController::class, 'logout'])->name('api.mobile.logout');
+
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    })->name('user.show'); 
 });
 
 Route::middleware(['auth:sanctum', 'signed', 'throttle:6,1'])->group(function () {

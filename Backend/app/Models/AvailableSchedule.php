@@ -30,6 +30,6 @@ class AvailableSchedule extends Model
 
     public function cite()
     {
-        return $this->hasOne(Cite::class);
+        return $this->hasOne(Appointment::class);
     }
 }

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 
-class Cite extends Model
+class Appointment extends Model
 {
     use SoftDeletes;
 

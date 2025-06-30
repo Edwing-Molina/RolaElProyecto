@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use GuzzleHttp\Promise\Create;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
@@ -19,8 +20,26 @@ class RolesAndPermissionsSeeder extends Seeder
         $patientRole = Role::firstOrCreate(['name' => 'patient']);
         $doctorRole = Role::firstOrCreate(['name' => 'doctor']);
 
-        // plantillas
-        // Permission::firstOrCreate(['name' => 'create appointments']);
-        // $patientRole->givePermissionTo('create appointments');    
+        Permission::create(['name' => 'view own profile']);
+        Permission::create(['name' => 'edit own profile']);
+
+        Permission::create(['name' => 'view doctors list']);
+        Permission::create(['name' => 'view specialtys list']);
+
+        Permission::create(['name' => 'view own appointments']);
+        Permission::create(['name' => 'create appointment']);
+        Permission::create(['name' => 'cancel own appointment']);
+        Permission::create(['name' => 'complete appointment']);
+
+        Permission::create(['name' => 'create a work pattern']);
+        Permission::create(['name' => 'create available schedules']);
+        
+        // ...
+
+        $patientRole = Role::findByName('patient');
+        $patientRole->givePermissionTo([]);
+
+        $doctorRole = Role::findByName('doctor');
+        $doctorRole->givePermissionTo(['']); 
     }
 }
