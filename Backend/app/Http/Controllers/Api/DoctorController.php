@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
 use Illuminate\Http\Request;
 use App\Models\Doctor;
+use Illuminate\Routing\Controller;
 
 class DoctorController extends Controller
 {
