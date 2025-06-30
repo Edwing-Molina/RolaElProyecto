@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Api\DoctorController;
 
 require __DIR__.'/auth.php';
 
@@ -17,3 +18,5 @@ Route::middleware('auth:sanctum')->group(function () {
     })->name('user.show'); 
 
 });
+
+Route::get('/doctors', [DoctorController::class, 'index']);
