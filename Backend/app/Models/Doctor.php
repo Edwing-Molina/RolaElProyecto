@@ -24,4 +24,8 @@ class Doctor extends Model
         return $this->belongsToMany(Clinic::class, 'doctor_clinic')->withPivot('office_number'); 
     }
 
+    public function appointments() {
+        return $this->hasMany(Appointment::class);
+    }
+
 }

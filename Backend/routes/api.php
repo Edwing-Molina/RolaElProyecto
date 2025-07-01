@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Api\DoctorController;
+use App\Http\Controllers\Api\AppointmentController;
 
 require __DIR__.'/auth.php';
 
@@ -20,3 +21,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::get('/doctors', [DoctorController::class, 'index']);
+
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('/appointments/doctor', [AppointmentController::class, 'doctorAppointments']);
+}); 
