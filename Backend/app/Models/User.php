@@ -11,6 +11,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
+
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
@@ -35,6 +36,16 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+
+    public function doctor() 
+    { 
+        return $this->hasOne(Doctor::class); 
+    }
+
+    public function patient() 
+    { 
+        return $this->hasOne(Patient::class); 
+    }
 
     /**
      * Get the attributes that should be cast.

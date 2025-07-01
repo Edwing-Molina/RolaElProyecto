@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('doctor_work_patterns', function (Blueprint $table) {
             $table->id();
             $table->foreignId('doctor_id')->constrained('doctors');
-            $table->foreignId('clinic_id')->constrained('doctor_clinic');
+            $table->foreignId('clinic_id')->constrained('clinics');
             $table->enum('day_of_week', DayOfWeek::toArray());
             $table->time('start_time_pattern');
             $table->time('end_time_pattern');
@@ -30,7 +30,7 @@ return new class extends Migration
         Schema::create('available_schedules', function (Blueprint $table) {
             $table->id();
             $table->foreignId('doctor_id')->constrained('doctors');
-            $table->foreignId('clinic_id')->constrained('doctor_clinic');
+            $table->foreignId('clinic_id')->constrained('clinics');
             $table->date('date');
             $table->time('start_time');
             $table->time('end_time');

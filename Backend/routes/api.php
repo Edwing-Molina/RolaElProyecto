@@ -1,10 +1,13 @@
 <?php
 
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\AppointmentController;
-use App\Http\Controllers\ProfileController;
+
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Api\DoctorController;
+use App\Http\Controllers\Api\AppointmentController;
+use App\Models\Appointment;
 
 require __DIR__.'/auth.php';
 
@@ -19,7 +22,16 @@ Route::middleware('auth:sanctum')->group(function() {
 
         Route::prefix('appointments')->group(function() {
 
-            Route::post('/',[AppointmentController::class,'store']);
+            Route::post('/',[AppointmentController::class, 'store']);
+
+            Route::get('/',[AppointmentController::class, 'index']);
+
+        });
+
+
+        Route::prefix('doctors')->group(function () {
+
+            Route::get('/', [DoctorController::class, 'index']);
 
         });
         
@@ -29,7 +41,14 @@ Route::middleware('auth:sanctum')->group(function() {
     //rutas para usuarios con el rol de doctores
     Route::middleware('role:doctor')->group(function(){
         
-        //
+        Route::prefix('appointments')->group(function() {
+
+            Route::post('/', [AppointmentController::class, 'store']);
+
+            Route::get('/', [AppointmentController::class, 'index']);
+
+        });
+
     });
 
 });

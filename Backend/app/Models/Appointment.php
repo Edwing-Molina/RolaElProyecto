@@ -3,25 +3,23 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-
 
 class Appointment extends Model
 {
-    use SoftDeletes;
-
     protected $fillable = [
-    'patient_id', 
-    'available_schedule_id', 
-    'status'];
+        'doctor_id',
+        'patient_id',
+        'appointment_date',
+        'status',
+    ];
+
+    public function doctor()
+    {
+        return $this->belongsTo(Doctor::class);
+    }
 
     public function patient()
     {
         return $this->belongsTo(Patient::class);
-    }
-
-    public function availableSchedule()
-    {
-        return $this->belongsTo(AvailableSchedule::class);
     }
 }

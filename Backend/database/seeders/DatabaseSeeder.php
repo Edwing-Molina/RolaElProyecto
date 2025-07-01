@@ -3,8 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Doctor;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -19,7 +21,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
             'phone' => '9999999999',
-            'password' => 'password'
+            'password' => Hash::make('password'),
         ]);
         $userPatient->assignRole('patient');
         
@@ -27,9 +29,13 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User Doctor',
             'email' => 'testDoctor@example.com',
             'phone' => '9999999998',
-            'password' => 'password'
+            'password' => Hash::make('password'),
         ]);
         $userDoctor->assignRole('doctor');
         
+        Doctor::create([
+            'user_id' => $userDoctor->id,
+        ]);
+
     }
 }

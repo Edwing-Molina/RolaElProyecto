@@ -1,24 +1,49 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAppointmentRequest; 
 use App\Models\Appointment;
 use App\Models\Doctor;
-use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+
 
 class AppointmentController extends Controller
 {
+    use AuthorizesRequests;
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $user = Auth::user();
+
+        // Policy: verifica que el usuario puede ver citas como doctor
+        $this->authorize('viewAnyAsDoctor', Appointment::class);
+
+        // Obtén el doctor relacionado con el usuario
+        $doctor = $user->doctor;
+        if (!$doctor) {
+            return response()->json(['message' => 'El usuario no es un doctor'], 403);
+        }
+
+        $query = Appointment::where('doctor_id', $doctor->id);
+
+        if ($request->has('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->has('from_date') && $request->has('to_date')) {
+            $query->whereBetween('appointment_date', [$request->from_date, $request->to_date]);
+        }
+
+        $appointments = $query->paginate($request->get('per_page', 10));
+
+        return response()->json($appointments, 200);
+
     }
 
     /**
@@ -58,8 +83,9 @@ class AppointmentController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Appointment $appointment)
+    public function destroy(Request $appointment)
     {
-        //
+
     }
+        //
 }
