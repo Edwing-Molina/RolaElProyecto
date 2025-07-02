@@ -3,10 +3,12 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
-
+use App\Http\Controllers\Api\SpecialtyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\AppointmentController;
+use App\Http\Controllers\Api\PatientAppointmentController;
+use App\Http\Controllers\Api\AvailableSchedulesController;
 use App\Models\Appointment;
 
 require __DIR__.'/auth.php';
@@ -53,3 +55,13 @@ Route::middleware('auth:sanctum')->group(function() {
 
 });
 
+Route::get('/specialties/search', [SpecialtyController::class, 'search']);
+
+Route::get('/specialties', [SpecialtyController::class, 'index']);
+
+//tests
+Route::middleware('auth:sanctum')->get('/cites', [PatientAppointmentController::class, 'index']);
+Route::middleware('auth:sanctum')->put('/cancel', [PatientAppointmentController::class, 'edit']);
+
+Route::post('/available-schedules/generate', [AvailableSchedulesController::class, 'generate']);
+//Route::get('/available-schedules', [AvailableSchedulesController::class, 'index']);
