@@ -18,7 +18,7 @@ class DoctorSpecialtySeeder extends Seeder
             $specialty = Specialty::where('name', 'Dermatologia')->first();
 
             if ($doctor && $specialty) {
-                $doctor->specialties()->attach($specialty->id);
+                $doctor->specialtys()->attach($specialty->id);
                 $this->command->info("Asignada especialidad '{$specialty->name}' al doctor '{$doctor->user->name}'.");
             } else {
                 $this->command->warn("No se pudo encontrar el doctor o la especialidad para asignación.");

@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Carbon\Carbon;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Spatie\Permission\Traits\HasRoles;
+
 
 class Doctor extends Model
 {
@@ -17,7 +18,7 @@ class Doctor extends Model
         return $this->belongsTo(User::class); 
     }
 
-    public function specialties() { 
+    public function specialtys() { 
         return $this->belongsToMany(Specialty::class, 'doctor_specialty'); 
     }
 
@@ -29,4 +30,32 @@ class Doctor extends Model
         return $this->hasMany(Appointment::class);
     }
 
+    public function isAvailable(Carbon $requestedDateTime, int $specialtyId): bool
+    {
+        $hasAvailableSchedule = $this->availableSchedules()
+                                     ->where('date', $requestedDateTime->toDateString())
+                                     ->where('start_time', $requestedDateTime->format('H:i:s')) 
+                                     ->where('available', true)
+                                     ->exists();
+
+        if (!$hasAvailableSchedule) {
+            return false; 
+        }
+
+
+        $existingAppointment = Appointment::whereHas('availableSchedule', function ($query) use ($requestedDateTime, $specialtyId, $hasAvailableSchedule) {
+                                  $query->where('doctor_id', $this->id) 
+                                        ->where('date', $requestedDateTime->toDateString())
+                                        ->where('start_time', $requestedDateTime->format('H:i:s'));
+                               })
+                               ->whereIn('status', ['pending', 'confirmed'])
+                               ->exists();
+
+
+        if ($existingAppointment) {
+            return false; 
+        }
+
+        return true;
+    }
 }

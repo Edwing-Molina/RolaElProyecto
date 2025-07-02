@@ -18,8 +18,13 @@ class Appointment extends Model
         return $this->belongsTo(Patient::class);
     }
 
-        public function availableSchedule()
+        public function doctor()
     {
-        return $this->belongsTo(AvailableSchedule::class, 'available_schedule_id');
+        return $this->belongsTo(User::class, 'doctor_id');
+    }
+
+    public function availableSchedule()
+    {
+        return $this->belongsTo(AvailableSchedule::class); 
     }
 }

@@ -11,19 +11,19 @@ class DoctorController extends Controller
 
     public function index(Request $request)
     {
-         $query = Doctor::with(['user', 'specialties', 'clinics']);
+         $query = Doctor::with(['user', 'specialtys', 'clinics']);
 
         if ($request->has('search')) {
             $search = $request->input('search');
             $query->whereHas('user', function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%");
-            })->orWhereHas('specialties', function ($q) use ($search) {
+            })->orWhereHas('specialtys', function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%");
             });
         }
 
         if ($request->has('specialty_id')) {
-            $query->whereHas('specialties', function ($q) use ($request) {
+            $query->whereHas('specialtys', function ($q) use ($request) {
                 $q->where('id', $request->input('specialty_id'));
             });
         }

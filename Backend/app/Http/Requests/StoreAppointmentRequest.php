@@ -41,7 +41,7 @@ public function rules(): array
             'specialty_id' => [
                 'required',
                 'integer',
-                'exists:specialties,id',
+                'exists:specialtys,id',
             ],
             'appointment_date' => [
                 'required',

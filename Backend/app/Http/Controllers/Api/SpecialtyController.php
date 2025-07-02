@@ -13,10 +13,10 @@ class SpecialtyController extends Controller
      */
     public function index()
     {
-        $specialties = Specialty::all();
+        $specialty = Specialty::all();
 
         return response()->json([
-            'data' => $specialties
+            'data' => $specialty
         ]);
     }
 
@@ -51,12 +51,12 @@ class SpecialtyController extends Controller
             'search' => 'required|string',
         ]);
 
-        $specialties = Specialty::where('name', 'like', '%' . $request->search . '%')->get();
+        $specialty = Specialty::where('name', 'like', '%' . $request->search . '%')->get();
 
-        if ($specialties->isEmpty()) {
+        if ($specialty->isEmpty()) {
             return response()->json(['message' => 'No se encontraron especialidades'], 404);
         }
 
-        return response()->json(['data' => $specialties]);
+        return response()->json(['data' => $specialty]);
     }
 }

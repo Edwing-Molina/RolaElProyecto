@@ -7,6 +7,10 @@ use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Patient;
 use Illuminate\Http\Request;
+use App\Models\Doctor;
+use App\Models\AvailableSchedule;
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class PatientAppointmentController extends Controller
 {
@@ -74,7 +78,69 @@ class PatientAppointmentController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'doctor_id' => [
+                'required',
+                'integer',
+                'exists:users,id',
+            ],
+            'specialty_id' => [
+                'required',
+                'integer',
+                'exists:specialtys,id',
+            ],
+            'appointment_date' => [
+                'required',
+                'date_format:Y-m-d',
+                'after_or_equal:today',
+            ],
+            'appointment_time' => [
+                'required',
+                'date_format:H:i',
+            ],
+        ], [
+            // Mensajes de error
+        ]);
+
+        $doctorUser = Doctor::where('user_id', $request->doctor_id)->first();
+
+        if (!$doctorUser || !$doctorUser->user || !$doctorUser->user->hasRole('doctor')) {
+            return response()->json(['message' => 'El ID de doctor proporcionado no corresponde a un doctor válido.'], 400);
+        }
+
+        $requestedDateTime = Carbon::parse($request->appointment_date . ' ' . $request->appointment_time);
+
+        $availableSchedule = AvailableSchedule::where('doctor_id', $doctorUser->id)
+                                              ->where('date', $requestedDateTime->toDateString())
+                                              ->where('start_time', $requestedDateTime->format('H:i:s'))
+                                              ->where('available', true)
+                                              ->first();
+
+        if (!$availableSchedule) {
+            return response()->json(['message' => 'El doctor no tiene un horario disponible en la fecha y hora seleccionadas.'], 400);
+        }
+
+        $existingAppointment = Appointment::where('available_schedule_id', $availableSchedule->id)
+                                          ->whereIn('status', [AppointmentStatus::Pendiente->value, AppointmentStatus::Completado->value]) // Usar valores del Enum
+                                          ->exists();
+
+        if ($existingAppointment) {
+            return response()->json(['message' => 'El horario seleccionado ya está reservado.'], 400);
+        }
+
+        $patientUser = Auth::user();
+
+        $appointment = new Appointment();
+        $appointment->patient_id = $patientUser->id;
+        $appointment->available_schedule_id = $availableSchedule->id;
+        $appointment->status = AppointmentStatus::Pendiente->value;
+
+        $appointment->save();
+
+        return response()->json([
+            'message' => 'Cita creada exitosamente.',
+            'appointment' => $appointment
+        ], 201);
     }
 
     /**
@@ -113,13 +179,6 @@ class PatientAppointmentController extends Controller
         
         $appointment->status = AppointmentStatus::Cancelada->value ?? 'cancelada';
         $appointment->save();
-
-        // Liberar el horario disponible si quieres
-        //$schedule = $appointment->availableSchedule; // con la relación definida en el modelo
-        //if ($schedule) {
-        //    $schedule->available = true;
-        //    $schedule->save();
-        //}
 
         return response()->json([
             'message' => 'Cita cancelada correctamente.',

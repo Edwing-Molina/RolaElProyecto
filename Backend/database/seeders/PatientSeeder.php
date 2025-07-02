@@ -15,7 +15,7 @@ class PatientSeeder extends Seeder
     public function run(): void
     {
 
-        $userPatient = User::where('email', 'test@example.com')->first();
+        $userPatient = User::where('email', 'test@example.com')->find(1);
         if ($userPatient) {
             Patient::create([
                 'user_id' => $userPatient->id,
@@ -23,5 +23,12 @@ class PatientSeeder extends Seeder
             ]);
         }
     
+        $userPatient2 = User::where('email', 'test2@example.com')->find(2);
+        if ($userPatient2) {
+            Patient::create([
+                'user_id' => $userPatient2->id,
+                'birth' => today(),
+            ]);
+        }
     }
 }

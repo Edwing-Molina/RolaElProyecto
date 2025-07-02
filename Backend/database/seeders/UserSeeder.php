@@ -23,6 +23,14 @@ class UserSeeder extends Seeder
             'password' => Hash::make('password'),
         ]);
         $userPatient->assignRole('patient');
+
+        $secondUserPatient = User::create([
+            'name' => 'Test User 2',
+            'email' => 'test2@example.com',
+            'phone' => '9999999997',
+            'password' => Hash::make('password'),
+        ]);
+        $secondUserPatient->assignRole('patient');
         
         $userDoctor = User::factory()->create([
             'name' => 'Test User Doctor',

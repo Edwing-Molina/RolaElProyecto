@@ -14,7 +14,7 @@ class DoctorSeeder extends Seeder
      */
     public function run(): void
     {
-        $userDoctor = User::where('email', 'testDoctor@example.com')->first();
+        $userDoctor = User::where('email', 'testDoctor@example.com')->find(3);
         if ($userDoctor) {
             Doctor::create([
                 'user_id' => $userDoctor->id,
