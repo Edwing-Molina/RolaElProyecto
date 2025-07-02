@@ -19,7 +19,7 @@ Route::middleware('auth:sanctum')->group(function() {
     //Route::get('/profile',[ProfileController::class, 'show']);
 
 
-    //rutas para usuarios con el rol de pacientes
+    // rutas para usuarios con el rol de pacientes
     Route::middleware('role:patient')->group(function() {
 
         Route::prefix('appointments')->group(function() {

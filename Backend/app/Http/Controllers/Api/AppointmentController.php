@@ -20,25 +20,25 @@ class AppointmentController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-
-        // Policy: verifica que el usuario puede ver citas como doctor
         $this->authorize('viewAnyAsDoctor', Appointment::class);
 
-        // Obtén el doctor relacionado con el usuario
         $doctor = $user->doctor;
-        if (!$doctor) {
-            return response()->json(['message' => 'El usuario no es un doctor'], 403);
-        }
 
-        $query = Appointment::where('doctor_id', $doctor->id);
+        $query = Appointment::whereHas('availableSchedule', function ($query) use ($doctor) {
+            $query->where('doctor_id', $doctor->id);
+        });
 
         if ($request->has('status')) {
             $query->where('status', $request->status);
         }
 
         if ($request->has('from_date') && $request->has('to_date')) {
-            $query->whereBetween('appointment_date', [$request->from_date, $request->to_date]);
+            $query->whereHas('availableSchedule', function ($query) use ($request) {
+                $query->whereBetween('date', [$request->from_date, $request->to_date]);
+            });
         }
+
+        $query->with(['availableSchedule.doctor.user', 'availableSchedule.clinic', 'patient.user']);
 
         $appointments = $query->paginate($request->get('per_page', 10));
 
