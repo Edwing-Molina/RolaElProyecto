@@ -13,13 +13,13 @@ class Appointment extends Model
         'status',
     ];
 
-    public function doctor()
-    {
-        return $this->belongsTo(Doctor::class);
-    }
-
     public function patient()
     {
         return $this->belongsTo(Patient::class);
+    }
+
+        public function availableSchedule()
+    {
+        return $this->belongsTo(AvailableSchedule::class, 'available_schedule_id');
     }
 }
