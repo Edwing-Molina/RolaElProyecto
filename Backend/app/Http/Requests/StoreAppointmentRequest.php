@@ -51,15 +51,6 @@ public function rules(): array
             'appointment_time' => [
                 'required',
                 'date_format:H:i',
-                function ($attribute, $value, $fail) {
-                    $time = Carbon::parse($value);
-                    $startOfDay = Carbon::parse('08:00'); // Hora de inicio general de la jornada
-                    $endOfDay = Carbon::parse('18:00');   // Hora de fin general de la jornada
-
-                    if ($time->lt($startOfDay) || $time->gt($endOfDay)) {
-                        $fail('La hora de la cita debe estar dentro del horario de atención (08:00 - 18:00).');
-                    }
-                },
             ],
         ];
     }

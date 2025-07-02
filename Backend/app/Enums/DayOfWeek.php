@@ -4,13 +4,13 @@ namespace App\Enums;
 
 enum DayOfWeek: string
 {
-    case Lunes = 'Lunes';
-    case Martes = 'Martes';
-    case Miercoles = 'Miercoles';
-    case Jueves = 'Jueves';
-    case Viernes = 'Viernes';
-    case Sabado = 'Sabado';
-    case Domingo = 'Domingo';
+    case MONDAY = 'Monday';      
+    case TUESDAY = 'Tuesday';
+    case WEDNESDAY = 'Wednesday';
+    case THURSDAY = 'Thursday';
+    case FRIDAY = 'Friday';
+    case SATURDAY = 'Saturday';
+    case SUNDAY = 'Sunday';
 
     public static function toArray(): array
     {

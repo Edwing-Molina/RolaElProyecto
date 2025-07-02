@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Specialty extends Model
 {
+    protected $table = 'specialtys';
     
     public $timestamps = false;
     protected $fillable = ['name'];

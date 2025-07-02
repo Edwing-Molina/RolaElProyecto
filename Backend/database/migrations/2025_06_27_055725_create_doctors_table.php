@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use PharIo\Manifest\License;
 
 return new class extends Migration
 {
@@ -14,6 +15,10 @@ return new class extends Migration
         Schema::create('doctors', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->unique()->constrained('users');
+            $table->string('license_number')->unique();
+            $table->string('profile_picture_url');
+            $table->boolean('is_active')->default(TRUE);
+            $table->text('description')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });
