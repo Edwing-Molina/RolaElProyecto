@@ -17,4 +17,13 @@ class AppointmentPolicy
             return Response::allow();
         }
 
+        
+    public function complete(User $user, Appointment $appointment)
+    {
+        return $user->doctor &&
+            $appointment->availableSchedule &&
+            $appointment->availableSchedule->doctor_id === $user->doctor->id;
+    }
+
+
 }

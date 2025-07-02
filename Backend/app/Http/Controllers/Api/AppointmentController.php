@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\Validator;
+
 
 class AppointmentController extends Controller
 {
@@ -106,6 +108,45 @@ class AppointmentController extends Controller
             'message' => 'Patrón de trabajo registrado exitosamente.',
             'data'    => $pattern
         ], 201);
+    }
+    
+    /**
+     * Completar una cita (Doctor)
+     */
+    public function complete(Request $request)
+    {
+        $request->validate([
+            'appointment_id' => 'required|exists:appointments,id',
+        ]);
+
+        $doctor = Auth::user()->doctor;
+
+        if (!$doctor) {
+            return response()->json(['message' => 'No autorizado.'], 403);
+        }
+
+        $appointment = Appointment::where('id', $request->appointment_id)
+            ->whereHas('availableSchedule', function ($query) use ($doctor) {
+                $query->where('doctor_id', $doctor->id);
+            })
+            ->first();
+
+        if (!$appointment) {
+            return response()->json(['message' => 'Cita no encontrada o no pertenece al doctor.'], 404);
+        }
+
+        if ($appointment->status === \App\Enums\AppointmentStatus::Completado->value) {
+            return response()->json(['message' => 'La cita ya está completada.'], 400);
+        }
+
+        $appointment->status = \App\Enums\AppointmentStatus::Completado->value;
+        $appointment->completed_at = now();
+        $appointment->save();
+
+        return response()->json([
+            'message' => 'Cita marcada como completada.',
+            'appointment' => $appointment
+        ]);
     }
 
     public function show(Appointment $appointment)
