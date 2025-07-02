@@ -50,9 +50,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::prefix('appointments')->group(function() {
 
-                Route::post('/', [DoctorAppointmentController::class, 'store']);
-
-                Route::get('/', [DoctorAppointmentController::class, 'index']);
+                Route::get('/doctors', [DoctorAppointmentController::class, 'index']);
 
                 Route::put('/complete', [DoctorAppointmentController::class, 'update']);
                 
