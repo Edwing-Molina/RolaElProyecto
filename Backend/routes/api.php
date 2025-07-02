@@ -56,12 +56,10 @@ Route::middleware('auth:sanctum')->group(function() {
 });
 
 Route::get('/specialties/search', [SpecialtyController::class, 'search']);
-
 Route::get('/specialties', [SpecialtyController::class, 'index']);
-
-//tests
-Route::middleware('auth:sanctum')->get('/cites', [PatientAppointmentController::class, 'index']);
-Route::middleware('auth:sanctum')->put('/cancel', [PatientAppointmentController::class, 'edit']);
-
+Route::get('/appointments', [PatientAppointmentController::class, 'index']);
+Route::put('/appointments/cancel', [PatientAppointmentController::class, 'edit']);
 Route::post('/available-schedules/generate', [AvailableSchedulesController::class, 'generate']);
+
+//Esta la puse de mas y solo mustra todos los horarios de todos los doctores.
 //Route::get('/available-schedules', [AvailableSchedulesController::class, 'index']);
