@@ -3,19 +3,21 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreAppointmentRequest; 
+use App\Http\Requests\StoreAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Doctor;
+use App\Models\DoctorWorkPattern;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-
 
 class AppointmentController extends Controller
 {
     use AuthorizesRequests;
+
     /**
-     * Display a listing of the resource.
+     * Listar citas del doctor autenticado
      */
     public function index(Request $request)
     {
@@ -43,11 +45,10 @@ class AppointmentController extends Controller
         $appointments = $query->paginate($request->get('per_page', 10));
 
         return response()->json($appointments, 200);
-
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Registrar una cita
      */
     public function store(StoreAppointmentRequest $request)
     {
@@ -59,33 +60,67 @@ class AppointmentController extends Controller
 
         $doctor = Doctor::where('user_id', $doctorId)->first();
 
-        if(!$doctor){
+        if (!$doctor) {
             return response()->json(['message' => 'Doctor seleccionado no válido.'], 422);
         }
     }
 
     /**
-     * Display the specified resource.
+     * Crear un patrón de trabajo recurrente del doctor
      */
+    public function storeWorkPattern(Request $request)
+    {
+        $request->validate([
+            'clinic_id'             => 'required|exists:clinics,id',
+            'day_of_week'           => ['required', Rule::in(\App\Enums\DayOfWeek::toArray())],
+            'start_time_pattern'    => 'required|date_format:H:i',
+            'end_time_pattern'      => 'required|date_format:H:i|after:start_time_pattern',
+            'slot_duration_minutes' => 'required|integer|min:1',
+            'is_active'             => 'required|boolean',
+            'start_date_effective'  => 'nullable|date',
+            'end_date_effective'    => 'nullable|date|after_or_equal:start_date_effective',
+        ]);
+
+        $doctor = Auth::user()->doctor;
+
+        if (!$doctor) {
+            return response()->json(['message' => 'No autorizado.'], 403);
+        }
+
+        // Aplicar Policy si quieres mayor control
+        $this->authorize('viewAnyAsDoctor', Appointment::class);
+
+        $pattern = DoctorWorkPattern::create([
+            'doctor_id'             => $doctor->id,
+            'clinic_id'             => $request->clinic_id,
+            'day_of_week'           => $request->day_of_week,
+            'start_time_pattern'    => $request->start_time_pattern,
+            'end_time_pattern'      => $request->end_time_pattern,
+            'slot_duration_minutes' => $request->slot_duration_minutes,
+            'is_active'             => $request->is_active,
+            'start_date_effective'  => $request->start_date_effective,
+            'end_date_effective'    => $request->end_date_effective,
+        ]);
+
+        return response()->json([
+            'message' => 'Patrón de trabajo registrado exitosamente.',
+            'data'    => $pattern
+        ], 201);
+    }
+
     public function show(Appointment $appointment)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Appointment $appointment)
     {
         //
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Request $appointment)
     {
-
-    }
         //
+    }
 }
+
