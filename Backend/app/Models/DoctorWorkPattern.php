@@ -36,4 +36,25 @@ class DoctorWorkPattern extends Model
     {
         return $this->belongsTo(Clinic::class);
     }
+
+    public function scopeForDoctor($query, $doctorId)
+    {
+        return $query->where('doctor_id', $doctorId);
+    }
+
+    public static function createWorkPattern(array $data)
+    {
+        // Verificar si ya existe un patrón de trabajo para el mismo día y clínica
+        $exists = self::where('doctor_id', $data['doctor_id'])
+            ->where('clinic_id', $data['clinic_id'])
+            ->where('day_of_week', $data['day_of_week'])
+            ->exists();
+
+        if ($exists) {
+            throw new \Exception('Ya existe un patrón de trabajo para este día en la misma clínica.');
+        }
+
+        // Crear el patrón de trabajo
+        return self::create($data);
+    }
 }

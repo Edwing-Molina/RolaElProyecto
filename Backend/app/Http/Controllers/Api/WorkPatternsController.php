@@ -18,7 +18,17 @@ class WorkPatternsController extends Controller
      */
     public function index()
     {
-        $workPatterns = DoctorWorkPattern::with(['doctor', 'clinic'])->get();
+        $user = Auth::user();
+
+        $doctor = $user->doctor;
+
+        if (!$doctor) {
+            return response()->json(['message' => 'No autorizado.'], 403);
+        }
+
+        $workPatterns = DoctorWorkPattern::forDoctor($doctor->id)
+            ->with(['clinic'])
+            ->get();
 
         return response()->json([
             'message' => 'Work patterns retrieved successfully.',
@@ -56,56 +66,28 @@ class WorkPatternsController extends Controller
             return response()->json(['message' => 'No autorizado.'], 403);
         }
 
+        try {
+            $pattern = DoctorWorkPattern::createWorkPattern([
+                'doctor_id'             => $doctor->id,
+                'clinic_id'             => $request->clinic_id,
+                'day_of_week'           => $request->day_of_week,
+                'start_time_pattern'    => $request->start_time_pattern,
+                'end_time_pattern'      => $request->end_time_pattern,
+                'slot_duration_minutes' => $request->slot_duration_minutes,
+                'is_active'             => $request->is_active,
+                'start_date_effective'  => $request->start_date_effective,
+                'end_date_effective'    => $request->end_date_effective,
+            ]);
 
-        $pattern = DoctorWorkPattern::create([
-            'doctor_id'             => $doctor->id,
-            'clinic_id'             => $request->clinic_id,
-            'day_of_week'           => $request->day_of_week,
-            'start_time_pattern'    => $request->start_time_pattern,
-            'end_time_pattern'      => $request->end_time_pattern,
-            'slot_duration_minutes' => $request->slot_duration_minutes,
-            'is_active'             => $request->is_active,
-            'start_date_effective'  => $request->start_date_effective,
-            'end_date_effective'    => $request->end_date_effective,
-        ]);
-
-        return response()->json([
-            'message' => 'Patrón de trabajo registrado exitosamente.',
-            'data'    => $pattern
-        ], 201);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Request $request, $id)
-    {
-        $user = $request->user();
-
-        $doctor = $user->doctor;
-        if (!$doctor) {
-            return response()->json(['message' => 'Doctor not found for the authenticated user.'], 403);
+            return response()->json([
+                'message' => 'Patrón de trabajo registrado exitosamente.',
+                'data'    => $pattern
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
         }
-
-        $workPattern = DoctorWorkPattern::where('id', $id)->where('doctor_id', $doctor->id)->first();
-
-        if (!$workPattern) {
-            return response()->json(['message' => 'Work pattern not found or does not belong to the authenticated doctor.'], 404);
-        }
-
-        return response()->json([
-            'message' => 'Work pattern retrieved successfully.',
-            'data' => $workPattern
-        ], 200);
     }
+
 
     /**
      * Update the specified resource in storage.
@@ -116,29 +98,19 @@ class WorkPatternsController extends Controller
 
         $doctor = $user->doctor;
         if (!$doctor) {
-            return response()->json(['message' => 'Doctor not found for the authenticated user.'], 403);
+            return response()->json(['message' => 'Doctor no encontrado para el usuario autenticado.'], 403);
         }
 
         $workPattern = DoctorWorkPattern::where('id', $id)->where('doctor_id', $doctor->id)->first();
 
         if (!$workPattern) {
-            return response()->json(['message' => 'Work pattern not found or does not belong to the authenticated doctor.'], 404);
+            return response()->json(['message' => 'Patrón de trabajo no encontrado o no pertenece al doctor autenticado.'], 404);
         }
 
-        $validatedData = $request->validate([
-            'day_of_week' => ['required', Rule::in(DayOfWeek::cases())],
-            'start_time_pattern' => 'required|date_format:H:i:s',
-            'end_time_pattern' => 'required|date_format:H:i:s|after:start_time_pattern',
-            'slot_duration_minutes' => 'required|integer|min:1',
-            'is_active' => 'required|boolean',
-            'start_date_effective' => 'required|date',
-            'end_date_effective' => 'nullable|date|after_or_equal:start_date_effective',
-        ]);
-
-        $workPattern->update($validatedData);
+        $workPattern->update(['is_active' => false]);
 
         return response()->json([
-            'message' => 'Work pattern updated successfully.',
+            'message' => 'Patrón de trabajo desactivado exitosamente.',
             'data' => $workPattern
         ], 200);
     }

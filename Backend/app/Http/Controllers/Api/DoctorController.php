@@ -34,4 +34,10 @@ class DoctorController extends Controller
         return response()->json($doctors);
     }
 
+    public function filterBySpecialty($specialty_id)
+    {
+        $doctors = Doctor::filterBySpecialty($specialty_id);
+        return response()->json($doctors);
+    }
+
 }

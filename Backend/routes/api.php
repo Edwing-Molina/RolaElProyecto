@@ -22,18 +22,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // Rutas para usuarios con el rol de pacientes
     Route::middleware('role:patient')->group(function() {
 
-        Route::prefix('appointments')->group(function() {
-
-            Route::post('/create',[PatientAppointmentController::class, 'store']);
-
-            Route::get('/patients',[PatientAppointmentController::class, 'index']);
-            
-            Route::put('/cancel', [PatientAppointmentController::class, 'edit']);
-        });
+        Route::apiResource('appointments',PatientAppointmentController::class);
 
         Route::prefix('doctors')->group(function () {
 
             Route::get('/', [DoctorController::class, 'index']);
+
+            Route::get('/{specialty_id}', [DoctorController::class, 'filterBySpecialty']);
 
         });
 
@@ -43,6 +38,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
         });
         
+        Route::prefix('available-schedules')->group(function () {
+
+            Route::get('/{doctor_id}', [AvailableSchedulesController::class, 'index']);
+        
+        });
+        
     });
 
     // Rutas para usuarios con el rol de doctores
@@ -50,9 +51,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::prefix('appointments')->group(function() {
 
-                Route::get('/doctors', [DoctorAppointmentController::class, 'index']);
+            Route::get('/doctors', [DoctorAppointmentController::class, 'index']);
 
-                Route::put('/complete', [DoctorAppointmentController::class, 'update']);
+            Route::put('/{appointment_id}/complete', [DoctorAppointmentController::class, 'update']);
                 
             });
         
@@ -60,12 +61,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
             Route::get('/', [AvailableSchedulesController::class, 'index']);
 
-            Route::post('/generate', [AvailableSchedulesController::class, 'generate']);
+            //Route::post('/generate', [AvailableSchedulesController::class, 'store']);
 
         });
 
         Route::apiResource('work-patterns', WorkPatternsController::class);
-
 
         });
 

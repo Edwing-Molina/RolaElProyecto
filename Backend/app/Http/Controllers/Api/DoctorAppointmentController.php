@@ -23,31 +23,49 @@ class DoctorAppointmentController extends Controller
      */
     public function index(Request $request)
     {
-        $user = Auth::user();
-        $this->authorize('viewAnyAsDoctor', Appointment::class);
+        $user = $request->user();
 
-        $doctor = $user->doctor;
+        if (!$user->hasRole('doctor')) {
+            return response()->json([
+                'message' => 'No autorizado. Solo los doctores pueden acceder a esta ruta.',
+                'status' => 'error'
+            ], 403);
+        }
+
+        $user->load('roles');
+
+        $doctor = Doctor::where('user_id', $user->id)->first();
+
+        if (!$doctor) {
+            return response()->json([
+                'message' => 'Doctor no encontrado.',
+                'status' => 'error'
+            ], 404);
+        }
 
         $query = Appointment::whereHas('availableSchedule', function ($query) use ($doctor) {
             $query->where('doctor_id', $doctor->id);
         });
 
         if ($request->has('status')) {
-            $query->where('status', $request->status);
+            $query->where('status', $request->query('status'));
         }
 
         if ($request->has('from_date') && $request->has('to_date')) {
             $query->whereHas('availableSchedule', function ($query) use ($request) {
-                $query->whereBetween('date', [$request->from_date, $request->to_date]);
+                $query->whereBetween('date', [$request->query('from_date'), $request->query('to_date')]);
             });
         }
 
-        $query->with(['availableSchedule.doctor.user', 'availableSchedule.clinic', 'patient.user']);
+        $query->with(['availableSchedule', 'patient.user']);
 
-        $appointments = $query->paginate($request->get('per_page', 10));
+        $perPage = $request->get('per_page', 10);
+        $appointments = $query->paginate($perPage);
 
-        return response()->json($appointments, 200);
-
+        return response()->json([
+            'message' => 'Citas obtenidas correctamente.',
+            'data' => $appointments,
+        ]);
     }
 
     /**
@@ -69,19 +87,15 @@ class DoctorAppointmentController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Appointment $appointment)
+    public function update(Request $request, $appointment_id)
     {
-        $request->validate([
-            'appointment_id' => 'required|exists:appointments,id',
-        ]);
-
         $doctor = Auth::user()->doctor;
 
         if (!$doctor) {
             return response()->json(['message' => 'No autorizado.'], 403);
         }
 
-        $appointment = Appointment::where('id', $request->appointment_id)
+        $appointment = Appointment::where('id', $appointment_id)
             ->whereHas('availableSchedule', function ($query) use ($doctor) {
                 $query->where('doctor_id', $doctor->id);
             })
@@ -96,7 +110,6 @@ class DoctorAppointmentController extends Controller
         }
 
         $appointment->status = \App\Enums\AppointmentStatus::Completado->value;
-        $appointment->completed_at = now();
         $appointment->save();
 
         return response()->json([

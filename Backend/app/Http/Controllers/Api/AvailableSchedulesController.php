@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\AvailableSchedule;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
-use App\Models\DoctorWorkPattern;
-use Illuminate\Support\Facades\DB;
 
 class AvailableSchedulesController extends Controller
 {
@@ -17,14 +15,25 @@ class AvailableSchedulesController extends Controller
     
     public function index(Request $request)
     {
-        //Lista todas los horarios de los doctores solo prueba
-        $doctorId = $request->query('doctor_id'); 
+        $user = $request->user();
 
-        $query = AvailableSchedule::query();
-
-        if ($doctorId) {
-            $query->where('doctor_id', $doctorId);
+        if ($user->hasRole('doctor')) {
+            $doctorId = $user->doctor->id ?? null;
+            if (!$doctorId) {
+                return response()->json(['message' => 'No autorizado.'], 403);
+            }
+        } else if ($user->hasRole('patient')) {
+            $doctorId = $request->route('doctor_id');
+            if (!$doctorId) {
+                return response()->json(['message' => 'Debe proporcionar un ID de doctor.'], 400);
+            }
+        } else {
+            return response()->json(['message' => 'No autorizado.'], 403);
         }
+
+        $query = AvailableSchedule::query()
+            ->where('doctor_id', $doctorId)
+            ->where('available', true);
 
         $schedules = $query->orderBy('date')
                         ->orderBy('start_time')
@@ -36,15 +45,7 @@ class AvailableSchedulesController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    public function generate(Request $request)
+    public function store(Request $request)
     {
         $request->validate([
             'start_date' => 'required|date',
@@ -54,52 +55,12 @@ class AvailableSchedulesController extends Controller
         $startDate = Carbon::parse($request->start_date);
         $endDate = Carbon::parse($request->end_date);
 
-        $workPatterns = DoctorWorkPattern::where('is_active', true)->get();
+        $doctorId = $request->user()->doctor->id;
 
-        foreach ($workPatterns as $pattern) {
-            $currentDate = $startDate->copy();
-
-            while ($currentDate <= $endDate) {
-                // Compara el día en español usando el enum y un mapeo
-                $daysMap = [
-                    'Monday' => 'Lunes',
-                    'Tuesday' => 'Martes',
-                    'Wednesday' => 'Miércoles',
-                    'Thursday' => 'Jueves',
-                    'Friday' => 'Viernes',
-                    'Saturday' => 'Sábado',
-                    'Sunday' => 'Domingo',
-                ];
-
-                $currentDaySpanish = $daysMap[$currentDate->format('l')] ?? null;
-
-                if ($currentDaySpanish && $currentDaySpanish === $pattern->day_of_week) {
-
-                    // Ya que $pattern->start_time_pattern y end_time_pattern son objetos Carbon
-                    $slotStart = Carbon::instance($pattern->start_time_pattern);
-                $endTime = Carbon::instance($pattern->end_time_pattern);
-
-                    while ($slotStart->lt($endTime)) {
-                        $slotEnd = $slotStart->copy()->addMinutes($pattern->slot_duration_minutes);
-
-                        AvailableSchedule::updateOrCreate([
-                            'doctor_id' => $pattern->doctor_id,
-                            'clinic_id' => $pattern->clinic_id,
-                            'date' => $currentDate->toDateString(),
-                            'start_time' => $slotStart->format('H:i:s'),
-                        ], [
-                            'end_time' => $slotEnd->format('H:i:s'),
-                            'available' => true,
-                        ]);
-
-                        $slotStart->addMinutes($pattern->slot_duration_minutes);
-                    }
-                }
-
-                $currentDate->addDay();
-            }
-        }
+        // Delegate the logic to the AvailableSchedule model
+        AvailableSchedule::generateSchedules($startDate, $endDate, $doctorId);
 
         return response()->json(['message' => 'Horarios generados exitosamente']);
     }
+
 }
