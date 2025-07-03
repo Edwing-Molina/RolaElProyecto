@@ -30,6 +30,10 @@ class Doctor extends Model
         return $this->hasMany(Appointment::class);
     }
 
+    public function availableSchedules() {
+        return $this->hasMany(AvailableSchedule::class);
+    }
+
     public function isAvailable(Carbon $requestedDateTime, int $specialtyId): bool
     {
         $hasAvailableSchedule = $this->availableSchedules()
@@ -57,5 +61,14 @@ class Doctor extends Model
         }
 
         return true;
+    }
+
+    public static function filterBySpecialty($specialty_id, $perPage = 10)
+    {
+        return self::with(['user', 'clinics'])
+            ->whereHas('specialtys', function ($query) use ($specialty_id) {
+                $query->where('id', $specialty_id);
+            })
+            ->paginate($perPage);
     }
 }

@@ -39,6 +39,14 @@ class UserSeeder extends Seeder
             'password' => Hash::make('password'),
         ]);
         $userDoctor->assignRole('doctor');
+
+        $secondUserDoctor = User::create([
+            'name' => 'Test User Doctor 2',
+            'email' => 'testDoctor2@example.com',
+            'phone' => '9999999996',
+            'password' => Hash::make('password'),
+        ]);
+        $secondUserDoctor->assignRole('doctor');
         
     }
 }

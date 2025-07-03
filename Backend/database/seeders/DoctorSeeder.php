@@ -14,12 +14,22 @@ class DoctorSeeder extends Seeder
      */
     public function run(): void
     {
-        $userDoctor = User::where('email', 'testDoctor@example.com')->find(3);
-        if ($userDoctor) {
+        $doctorUser1 = User::where('email', 'testDoctor@example.com')->find(3);
+        if ($doctorUser1) {
             Doctor::create([
-                'user_id' => $userDoctor->id,
+                'user_id' => $doctorUser1->id,
                 'license_number' => 'AAAAAAAAA888999',
                 'profile_picture_url' => 'https://profile_picture.com',
+                'description' => 'Soy un doctor'
+            ]);
+        }
+
+        $doctorUser2 = User::where('email', 'testDoctor2@example.com')->find(4);
+        if ($doctorUser2) {
+            Doctor::create([
+                'user_id' => $doctorUser2->id,
+                'license_number' => 'AAAAAAAAJAJAJ112',
+                'profile_picture_url' => 'https://profile_picture2.com',
                 'description' => 'Soy un doctor'
             ]);
         }
