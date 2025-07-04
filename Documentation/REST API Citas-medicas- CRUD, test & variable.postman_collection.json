@@ -33,7 +33,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "9|DbPQQi3ZeSAw31hMD2qWMOYoAdDOdlSQhIDkIXN02aef1473",
+									"value": "",
 									"type": "string"
 								}
 							]
@@ -228,7 +228,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "12|ugPCIBAwv9YPre0td3FHDOhvPMFrJh7gIkHGFSWm1192b5bb",
+									"value": "5|0mTm6CD1ph1tMKxj6NeUGWQ2B5Lx8BIDOX0Hmbvd727d950e",
 									"type": "string"
 								}
 							]
@@ -283,12 +283,12 @@
 								},
 								{
 									"key": "from_date",
-									"value": null,
+									"value": "",
 									"disabled": true
 								},
 								{
 									"key": "to_date",
-									"value": null,
+									"value": "",
 									"disabled": true
 								}
 							]
@@ -543,12 +543,95 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Edit profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "2|uAWbUKCFhyvFgqZeXUw2ctZtd4BDB8xOJXST2EBk5d1b6412",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"Nuevo nombre\",\r\n    \"phone\": \"1234567890\",\r\n    \"patient\": {\r\n        \"description\": \"Nueva descripción del paciente\",\r\n        \"birth\": \"1990-01-01\",\r\n        \"gender\": \"Femenino\",\r\n        \"blood_type\": \"A+\",\r\n        \"emergency_contact_name\": \"Contacto Emergencia\",\r\n        \"emergency_contact_phone\": \"0987654321\",\r\n        \"nss_number\": \"987654321\"\r\n    }\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}me",
+							"host": [
+								"{{base_url}}me"
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		},
 		{
 			"name": "Doctors",
 			"item": [
+				{
+					"name": "Edit profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"Nuevo Nombre del Doctor\",\r\n    \"doctor\": {\r\n        \"description\": \"Nueva descripción del doctor\",\r\n        \"license_number\": \"123456\",\r\n        \"profile_picture_url\": \"https://ejemplo.com/perfil.jpg\"\r\n    }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}me",
+							"host": [
+								"{{base_url}}me"
+							]
+						}
+					},
+					"response": []
+				},
 				{
 					"name": "View appointments",
 					"request": {
@@ -557,7 +640,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "2|m8GAGfcErBWfaVJffTY4uJLpahpSJzeGVii7qm9Eeacd0921",
+									"value": "",
 									"type": "string"
 								}
 							]
@@ -576,12 +659,31 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}appointments/doctors",
+							"raw": "{{base_url}}appointments",
 							"host": [
 								"{{base_url}}appointments"
 							],
-							"path": [
-								"doctors"
+							"query": [
+								{
+									"key": "status",
+									"value": "pendiente",
+									"disabled": true
+								},
+								{
+									"key": "from_date",
+									"value": null,
+									"disabled": true
+								},
+								{
+									"key": "to_date",
+									"value": null,
+									"disabled": true
+								},
+								{
+									"key": "specialty_id",
+									"value": null,
+									"disabled": true
+								}
 							]
 						}
 					},
@@ -595,7 +697,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "2|m8GAGfcErBWfaVJffTY4uJLpahpSJzeGVii7qm9Eeacd0921",
+									"value": "",
 									"type": "string"
 								}
 							]
@@ -617,13 +719,6 @@
 							"raw": "{{base_url}}available-schedules",
 							"host": [
 								"{{base_url}}available-schedules"
-							],
-							"query": [
-								{
-									"key": "",
-									"value": null,
-									"disabled": true
-								}
 							]
 						}
 					},
@@ -718,7 +813,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "1|J3YVuTXwfNa2f6nLBIzliBY9aXHozT7U6gJLKmgl1c17d2e0",
+									"value": "8|5FdjaBAs6Ml8Zu79XQCMWiQgjW1DQxbjxY9oxCOJ41b6e741",
 									"type": "string"
 								}
 							]
@@ -755,7 +850,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete work Pattern",
+					"name": "Desactivate work Pattern",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -791,6 +886,60 @@
 							],
 							"path": [
 								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Generate available schedules",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "2|m8GAGfcErBWfaVJffTY4uJLpahpSJzeGVii7qm9Eeacd0921",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"start_date\": \"2025-07-01\",\r\n    \"end_date\": \"2025-07-31\"   \r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}available-schedules/generate",
+							"host": [
+								"{{base_url}}available-schedules"
+							],
+							"path": [
+								"generate"
+							],
+							"query": [
+								{
+									"key": "",
+									"value": null,
+									"disabled": true
+								}
 							]
 						}
 					},

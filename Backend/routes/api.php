@@ -2,13 +2,12 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\SpecialtyController;
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\DoctorAppointmentController;
 use App\Http\Controllers\Api\PatientAppointmentController;
 use App\Http\Controllers\Api\AvailableSchedulesController;
 use App\Http\Controllers\Api\WorkPatternsController;
-
 
 require __DIR__.'/auth.php';
 
@@ -16,6 +15,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/me',[ProfileController::class, 'show']);
     Route::put('/me',[ProfileController::class, 'update']);
+
 
     // Rutas para usuarios con el rol de pacientes
     Route::middleware('role:patient')->group(function() {

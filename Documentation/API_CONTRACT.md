@@ -17,13 +17,30 @@
   **Descripción:** Actualiza la información del perfil del usuario autenticado.  
   **Middleware:** `auth:sanctum`
   **Formato JSON:**
-  ```json
-  {
-    "name": "nombre",
-    "phone": "1234567891",
-    "email": "user@example.com"
-  }
-  ```
+```json
+{
+    "name": "Nuevo nombre del paciente",
+    "phone": "1234567890",
+    "patient": {
+        "description": "Nueva descripción del paciente",
+        "birth": "1990-01-01",
+        "gender": "Femenino",
+        "blood_type": "A+",
+        "emergency_contact_name": "Contacto Emergencia",
+        "emergency_contact_phone": "0987654321",
+        "nss_number": "987654321"
+    }
+}
+
+{
+    "name": "Nuevo Nombre del Doctor",
+    "doctor": {
+        "description": "Nueva descripción del doctor",
+        "license_number": "123456",
+        "profile_picture_url": "https://ejemplo.com/perfil.jpg"
+    }
+}
+```
 
 ---
 

@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 class ProfileController extends Controller
@@ -10,14 +11,6 @@ class ProfileController extends Controller
      * Display a listing of the resource.
      */
     public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
     {
         //
     }
@@ -53,45 +46,25 @@ class ProfileController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
     public function update(Request $request)
     {
         $user = $request->user();
 
-        $validatedData = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-            'password' => 'nullable|string|min:8',
-            'patient.description' => 'nullable|string',
-            'doctor.description' => 'nullable|string',
-        ]);
+        $user->update($request->only(['name', 'phone']));
 
-        if (isset($validatedData['password'])) {
-            $validatedData['password'] = bcrypt($validatedData['password']);
+        if ($user->patient) {
+            $user->patient->update($request->input('patient', []));
         }
 
-        $user->update($validatedData);
-
-        if ($user->patient && isset($validatedData['patient']['description'])) {
-            $user->patient->update(['description' => $validatedData['patient']['description']]);
-        }
-
-        if ($user->doctor && isset($validatedData['doctor']['description'])) {
-            $user->doctor->update(['description' => $validatedData['doctor']['description']]);
+        if ($user->doctor) {
+            $user->doctor->update($request->input('doctor', []));
         }
 
         return response()->json([
             'message' => 'User profile updated successfully.',
-            'data' => $user->load('patient', 'doctor')
+            'data' => $user->load('patient', 'doctor'),
         ], 200);
     }
 
