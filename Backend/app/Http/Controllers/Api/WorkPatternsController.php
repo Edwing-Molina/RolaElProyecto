@@ -49,6 +49,7 @@ class WorkPatternsController extends Controller
      */
     public function store(Request $request)
     {
+        try{
         $request->validate([
             'clinic_id'             => 'required|exists:clinics,id',
             'day_of_week'           => ['required', Rule::in(\App\Enums\DayOfWeek::toArray())],
@@ -59,6 +60,9 @@ class WorkPatternsController extends Controller
             'start_date_effective'  => 'nullable|date',
             'end_date_effective'    => 'nullable|date|after_or_equal:start_date_effective',
         ]);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Informacion requerida.'], 400);
+        }
 
         $doctor = Auth::user()->doctor;
 

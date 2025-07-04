@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Api\SpecialtyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Api\DoctorController;
@@ -9,8 +8,7 @@ use App\Http\Controllers\Api\DoctorAppointmentController;
 use App\Http\Controllers\Api\PatientAppointmentController;
 use App\Http\Controllers\Api\AvailableSchedulesController;
 use App\Http\Controllers\Api\WorkPatternsController;
-use App\Models\Doctor;
-use App\Models\Patient;
+
 
 require __DIR__.'/auth.php';
 
@@ -51,7 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::prefix('appointments')->group(function() {
 
-            Route::get('/doctors', [DoctorAppointmentController::class, 'index']);
+            Route::get('/', [DoctorAppointmentController::class, 'index']);
 
             Route::put('/{appointment_id}/complete', [DoctorAppointmentController::class, 'update']);
                 
