@@ -41,46 +41,38 @@ class AvailableSchedule extends Model
             ->where('doctor_id', $doctorId)
             ->get();
 
-        Log::info('Work patterns retrieved', ['count' => $workPatterns->count(), 'doctor_id' => $doctorId]);
+        $daysMap = [
+            'Monday' => 'Lunes',
+            'Tuesday' => 'Martes',
+            'Wednesday' => 'Miércoles',
+            'Thursday' => 'Jueves',
+            'Friday' => 'Viernes',
+            'Saturday' => 'Sábado',
+            'Sunday' => 'Domingo',
+        ];
 
         foreach ($workPatterns as $pattern) {
             $currentDate = $startDate->copy();
 
-            while ($currentDate->lte($endDate)) {
-                if ($currentDate->dayOfWeek === $pattern->day_of_week->value) {
-                    Log::info('Generating schedules for date', ['date' => $currentDate->toDateString(), 'pattern_id' => $pattern->id]);
+            while ($currentDate <= $endDate) {
+                $currentDaySpanish = $daysMap[$currentDate->format('l')] ?? null;
 
-                    $slotStart = Carbon::parse($pattern->start_time_pattern); // Inicio del horario laboral
-                    $endTime = Carbon::parse($pattern->end_time_pattern); // Fin del horario laboral
+                if ($currentDaySpanish === $pattern->day_of_week) {
+                    $slotStart = Carbon::instance($pattern->start_time_pattern);
+                    $endTime = Carbon::instance($pattern->end_time_pattern);
 
                     while ($slotStart->lt($endTime)) {
-                        $slotEnd = $slotStart->copy()->addMinutes($pattern->slot_duration_minutes); // Duración definida por el patrón
+                        $slotEnd = $slotStart->copy()->addMinutes($pattern->slot_duration_minutes);
 
-                        if (!self::scheduleExists($doctorId, $pattern->clinic_id, $currentDate->toDateString(), $slotStart->format('H:i:s'))) {
-                            self::create([
-                                'doctor_id' => $doctorId,
-                                'clinic_id' => $pattern->clinic_id,
-                                'date' => $currentDate->toDateString(),
-                                'start_time' => $slotStart->format('H:i:s'),
-                                'end_time' => $slotEnd->format('H:i:s'),
-                                'available' => true,
-                            ]);
-
-                            Log::info('Schedule created', [
-                                'doctor_id' => $doctorId,
-                                'clinic_id' => $pattern->clinic_id,
-                                'date' => $currentDate->toDateString(),
-                                'start_time' => $slotStart->format('H:i:s'),
-                                'end_time' => $slotEnd->format('H:i:s'),
-                            ]);
-                        } else {
-                            Log::info('Schedule already exists', [
-                                'doctor_id' => $doctorId,
-                                'clinic_id' => $pattern->clinic_id,
-                                'date' => $currentDate->toDateString(),
-                                'start_time' => $slotStart->format('H:i:s'),
-                            ]);
-                        }
+                        AvailableSchedule::firstOrCreate([
+                            'doctor_id' => $pattern->doctor_id,
+                            'clinic_id' => $pattern->clinic_id,
+                            'date' => $currentDate->toDateString(),
+                            'start_time' => $slotStart->format('H:i:s'),
+                        ], [
+                            'end_time' => $slotEnd->format('H:i:s'),
+                            'available' => true,
+                        ]);
 
                         $slotStart->addMinutes($pattern->slot_duration_minutes);
                     }
@@ -91,35 +83,5 @@ class AvailableSchedule extends Model
         }
     }
 
-    private static function generateDailySchedules($pattern, Carbon $date)
-    {
-        $slotStart = Carbon::parse($pattern->start_time_pattern);
-        $endTime = Carbon::parse($pattern->end_time_pattern);
 
-        while ($slotStart->lt($endTime)) {
-            $slotEnd = $slotStart->copy()->addMinutes($pattern->slot_duration_minutes);
-
-            if (!self::scheduleExists($pattern->doctor_id, $pattern->clinic_id, $date->toDateString(), $slotStart->format('H:i:s'))) {
-                self::create([
-                    'doctor_id' => $pattern->doctor_id,
-                    'clinic_id' => $pattern->clinic_id,
-                    'date' => $date->toDateString(),
-                    'start_time' => $slotStart->format('H:i:s'),
-                    'end_time' => $slotEnd->format('H:i:s'),
-                    'available' => true,
-                ]);
-            }
-
-            $slotStart->addMinutes($pattern->slot_duration_minutes);
-        }
-    }
-
-    public static function scheduleExists($doctorId, $clinicId, $date, $startTime)
-    {
-        return self::where('doctor_id', $doctorId)
-            ->where('clinic_id', $clinicId)
-            ->where('date', $date)
-            ->where('start_time', $startTime)
-            ->exists();
-    }
 }

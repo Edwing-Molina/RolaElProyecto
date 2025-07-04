@@ -59,7 +59,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
             Route::get('/', [AvailableSchedulesController::class, 'index']);
 
-            //Route::post('/generate', [AvailableSchedulesController::class, 'store']);
+            Route::post('/generate', [AvailableSchedulesController::class, 'store']);
 
         });
 
