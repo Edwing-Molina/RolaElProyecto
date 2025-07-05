@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'app.dart';
 
-void main() {
+import 'services/services.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Inicializar servicios
+  await setupServices();
+
   runApp(const MyApp());
 }

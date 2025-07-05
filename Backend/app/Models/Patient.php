@@ -13,7 +13,11 @@ class Patient extends Model
     use SoftDeletes;
     protected $fillable = [
         'user_id', 
-        'birth'
+        'birth',
+        'blood_type',
+        'emergency_contact_name',
+        'emergency_contact_phone',
+        'nss_number'
     ];
 
     public function user() { 

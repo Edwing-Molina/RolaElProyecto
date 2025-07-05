@@ -6,12 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Doctor;
-use App\Models\DoctorWorkPattern;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Support\Facades\Validator;
 
 
 
@@ -25,30 +24,25 @@ class DoctorAppointmentController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->hasRole('doctor')) {
-            return response()->json([
-                'message' => 'No autorizado. Solo los doctores pueden acceder a esta ruta.',
-                'status' => 'error'
-            ], 403);
+        if ($user->hasRole('doctor')) {
+            $doctorId = $user->doctor->id ?? null;
+
+            if (!$doctorId) {
+                return response()->json(['message' => 'No autorizado.'], 403);
+            }
+        } else {
+            return response()->json(['message' => 'No autorizado.'], 403);
         }
 
-        $user->load('roles');
+        $query = Appointment::query()
+            ->whereHas('availableSchedule', function ($query) use ($doctorId) {
+                $query->where('doctor_id', $doctorId);
+            });
 
-        $doctor = Doctor::where('user_id', $user->id)->first();
-
-        if (!$doctor) {
-            return response()->json([
-                'message' => 'Doctor no encontrado.',
-                'status' => 'error'
-            ], 404);
-        }
-
-        $query = Appointment::whereHas('availableSchedule', function ($query) use ($doctor) {
-            $query->where('doctor_id', $doctor->id);
-        });
 
         if ($request->has('status')) {
             $query->where('status', $request->query('status'));
+            Log::info("Filtrando por estado.", ['status' => $request->query('status')]);
         }
 
         if ($request->has('from_date') && $request->has('to_date')) {
@@ -59,11 +53,10 @@ class DoctorAppointmentController extends Controller
 
         $query->with(['availableSchedule', 'patient.user']);
 
-        $perPage = $request->get('per_page', 10);
-        $appointments = $query->paginate($perPage);
+        $appointments = $query->orderBy('created_at', 'desc')->get();
 
         return response()->json([
-            'message' => 'Citas obtenidas correctamente.',
+            'count' => $appointments->count(),
             'data' => $appointments,
         ]);
     }

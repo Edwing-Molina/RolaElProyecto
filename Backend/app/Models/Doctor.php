@@ -62,13 +62,39 @@ class Doctor extends Model
 
         return true;
     }
-
-    public static function filterBySpecialty($specialty_id, $perPage = 10)
+    
+    public function setLicenseNumberAttribute($value)
     {
-        return self::with(['user', 'clinics'])
-            ->whereHas('specialtys', function ($query) use ($specialty_id) {
-                $query->where('id', $specialty_id);
-            })
-            ->paginate($perPage);
+        $this->attributes['license_number'] = hash('sha256', $value);
+    }
+
+    public static function filter($filters, $perPage = 10)
+    {
+        $query = self::with(['user', 'specialtys', 'clinics']);
+
+        if (isset($filters['id']) && is_numeric($filters['id'])) {
+            $query->where('id', '=', $filters['id']);
+        }
+
+        if (isset($filters['search'])) {
+            $search = $filters['search'];
+            $query->whereHas('user', function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%");
+            });
+        }
+
+        if (isset($filters['specialty_id'])) {
+            $query->whereHas('specialtys', function ($q) use ($filters) {
+                $q->where('id', $filters['specialty_id']);
+            });
+        }
+
+        if (isset($filters['clinic_id'])) {
+            $query->whereHas('clinics', function ($q) use ($filters) {
+                $q->where('id', $filters['clinic_id']);
+            });
+        }
+
+        return $query->paginate($perPage);
     }
 }

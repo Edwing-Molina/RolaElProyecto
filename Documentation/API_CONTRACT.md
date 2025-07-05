@@ -1,8 +1,37 @@
 # Contrato de API
 
 ## Autenticación
-- **Base URL:** `/auth`
+
+### Login de un usuario
+- **POST** `/mobile/login`
 - **Middleware:** `auth:sanctum`
+  **Formato JSON:**
+```json
+{
+    "email": "testDoctor@example.com",
+    "password": "password",
+    "device_name": "MyPhone"
+}
+```
+
+### Logout de un usuario
+- **POST** `/mobile/logout`
+- **Middleware:** `auth:sanctum`
+- **Headers:** `Authorization: Bearer token`
+
+### Registro de un usuario (solo rol paciente)
+- **POST** `/register`
+- **Middleware:** `auth:sanctum`
+  **Formato JSON:**
+```json
+{
+    "name": "nombre",
+    "phone": "1234567891",
+    "email": "otroUser@example.com",
+    "password": "password",
+    "password_confirmation": "password"
+}
+```
 
 ---
 
@@ -42,17 +71,32 @@
 }
 ```
 
+### Ver otros perfiles
+- **GET** `{id}/profile`  
+  **Descripción:** Obtiene la información de un usuario registrado.  
+  **Middleware:** `auth:sanctum`
+
+### Especialidades
+- **GET** `/specialtys`  
+  **Descripción:** Lista todas las especialidades disponibles.  
+  **Middleware:** `auth:sanctum`, `role:patient`
+
+### Doctores
+- **GET** `/doctors`  
+  **Descripción:** Lista todos los doctores disponibles.  
+  **Middleware:** `auth:sanctum`, `role:patient`
+  **Query parameters:** id, specialty_id, clinic_id, per_page
 ---
 
 ## Endpoints para Pacientes
 
 ### Citas
-- **GET** `/appointments`  
+- **GET** `/patient-appointments`  
   **Descripción:** Lista las citas del paciente autenticado.  
   **Middleware:** `auth:sanctum`, `role:patient`  
   **Query parameters:** status, doctor_id, from_date, to_date, specialty_id
 
-- **POST** `/appointments`  
+- **POST** `/patient-appointments`  
   **Descripción:** Crea una nueva cita para el paciente autenticado.  
   **Middleware:** `auth:sanctum`, `role:patient`  
   **Formato del JSON:**
@@ -62,51 +106,40 @@
   }
   ```
 
-- **GET** `/appointments/{id}`  
+- **GET** `/patient-appointments/{id}`  
   **Descripción:** Muestra los detalles de una cita específica.  
   **Middleware:** `auth:sanctum`, `role:patient`
 
-- **PUT** `/appointments/{id}`  
+- **PUT** `/patient-appointments/{id}`  
   **Descripción:** Cancela una cita específica.  
   **Middleware:** `auth:sanctum`, `role:patient`
 
-### Doctores
-- **GET** `/doctors`  
-  **Descripción:** Lista todos los doctores disponibles.  
-  **Middleware:** `auth:sanctum`, `role:patient`
-
-- **GET** `/doctors/{specialty_id}`  
-  **Descripción:** Filtra doctores por especialidad.  
-  **Middleware:** `auth:sanctum`, `role:patient`
-
-### Especialidades
-- **GET** `/specialtys`  
-  **Descripción:** Lista todas las especialidades disponibles.  
-  **Middleware:** `auth:sanctum`, `role:patient`
-
 ### Horarios Disponibles
-- **GET** `/available-schedules/{doctor_id}`  
-  **Descripción:** Lista los horarios disponibles de un doctor específico.  
+- **GET** `/patient-available-schedules`  
+  **Descripción:** Lista los horarios disponibles con diferentes filtros aplicables 
   **Middleware:** `auth:sanctum`, `role:patient`
+  **Query parameters:** doctor_id, specialty_id, clinic_id,schedule_id,start_date,end_date
 
 ---
 
 ## Endpoints para Doctores
 
 ### Citas
-- **GET** `/appointments`  
+- **GET** `/doctor-appointments`  
   **Descripción:** Lista las citas del doctor autenticado.  
   **Middleware:** `auth:sanctum`, `role:doctor`.  
   **Query parameters:** status, from_date, to_date, specialty_id
 
-- **PUT** `/appointments/{appointment_id}/complete`  
+- **PUT** `doctor-appointments/{appointment_id}/complete`  
   **Descripción:** Marca una cita como completada.  
   **Middleware:** `auth:sanctum`, `role:doctor`
 
 ### Horarios Disponibles
-- **GET** `/available-schedules`  
+- **GET** `/doctor-available-schedules`  
   **Descripción:** Lista los horarios disponibles del doctor autenticado.  
   **Middleware:** `auth:sanctum`, `role:doctor`
+  **Query parameters:** doctor_id, specialty_id, clinic_id,schedule_id,start_date,end_date
+
 
 ### Generar Horarios Disponibles
 - **POST** `/available-schedules/generate`  
