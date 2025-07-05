@@ -9,7 +9,7 @@ use App\Policies\AppointmentPolicy;
 class AuthServiceProvider extends ServiceProvider
 {
     protected $policies = [
-        Appointment::class => AppointmentPolicy::class,
+        //Appointment::class => AppointmentPolicy::class,
     ];
 
     public function boot(): void

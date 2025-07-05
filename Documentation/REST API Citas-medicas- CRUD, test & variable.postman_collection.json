@@ -12,7 +12,7 @@
 			"name": "Auth",
 			"item": [
 				{
-					"name": "View Profile",
+					"name": "View own Profile",
 					"event": [
 						{
 							"listen": "test",
@@ -193,10 +193,21 @@
 					"name": "Register new patient user",
 					"request": {
 						"method": "POST",
-						"header": [],
+						"header": [
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"name\": \"nombre\",\r\n    \"phone\": \"1234567891\",\r\n    \"email\": \"otroUser@example.com\",\r\n    \"password\": \"password\",\r\n    \"password_confirmation\": \"password\"\r\n}",
+							"raw": "{\r\n    \"name\": \"otroUSerrrr\",\r\n    \"phone\": \"14445678777\",\r\n    \"email\": \"userdepruebasregistro@example.com\",\r\n    \"password\": \"password\",\r\n    \"password_confirmation\": \"password\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -204,9 +215,60 @@
 							}
 						},
 						"url": {
-							"raw": "{{base_url}}register",
+							"raw": "http://sistema-citas-medicas.test/api/register",
+							"protocol": "http",
 							"host": [
-								"{{base_url}}register"
+								"sistema-citas-medicas",
+								"test"
+							],
+							"path": [
+								"api",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "View other profiles",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "{{base_url}}{{id}}}/profile",
+							"host": [
+								"{{base_url}}{{id}}}"
+							],
+							"path": [
+								"profile"
 							]
 						}
 					},
@@ -228,7 +290,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "5|0mTm6CD1ph1tMKxj6NeUGWQ2B5Lx8BIDOX0Hmbvd727d950e",
+									"value": "",
 									"type": "string"
 								}
 							]
@@ -256,19 +318,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{base_url}}appointments",
+							"raw": "{{base_url}}patient-appointments",
 							"host": [
-								"{{base_url}}appointments"
+								"{{base_url}}patient-appointments"
 							],
 							"query": [
 								{
 									"key": "status",
 									"value": "cancelada",
-									"disabled": true
-								},
-								{
-									"key": "status",
-									"value": "pendiente",
 									"disabled": true
 								},
 								{
@@ -388,7 +445,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "12|ugPCIBAwv9YPre0td3FHDOhvPMFrJh7gIkHGFSWm1192b5bb",
+									"value": "",
 									"type": "string"
 								}
 							]
@@ -414,6 +471,28 @@
 							"raw": "{{base_url}}doctors",
 							"host": [
 								"{{base_url}}doctors"
+							],
+							"query": [
+								{
+									"key": "specialty_id",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "clinic_id",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "id",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "per_page",
+									"value": null,
+									"disabled": true
+								}
 							]
 						}
 					},
@@ -552,50 +631,6 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "2|uAWbUKCFhyvFgqZeXUw2ctZtd4BDB8xOJXST2EBk5d1b6412",
-									"type": "string"
-								}
-							]
-						},
-						"method": "PUT",
-						"header": [
-							{
-								"key": "Accept",
-								"value": "*/*",
-								"type": "text"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"name\": \"Nuevo nombre\",\r\n    \"phone\": \"1234567890\",\r\n    \"patient\": {\r\n        \"description\": \"Nueva descripción del paciente\",\r\n        \"birth\": \"1990-01-01\",\r\n        \"gender\": \"Femenino\",\r\n        \"blood_type\": \"A+\",\r\n        \"emergency_contact_name\": \"Contacto Emergencia\",\r\n        \"emergency_contact_phone\": \"0987654321\",\r\n        \"nss_number\": \"987654321\"\r\n    }\r\n}"
-						},
-						"url": {
-							"raw": "{{base_url}}me",
-							"host": [
-								"{{base_url}}me"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Doctors",
-			"item": [
-				{
-					"name": "Edit profile",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
 									"value": "",
 									"type": "string"
 								}
@@ -616,7 +651,93 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"name\": \"Nuevo Nombre del Doctor\",\r\n    \"doctor\": {\r\n        \"description\": \"Nueva descripción del doctor\",\r\n        \"license_number\": \"123456\",\r\n        \"profile_picture_url\": \"https://ejemplo.com/perfil.jpg\"\r\n    }\r\n}",
+							"raw": "{\r\n    \"name\": \"Nuevo nombre\",\r\n    \"phone\": \"222222222\",\r\n    \"patient\": {\r\n        \"birth\": \"1990-01-01\",\r\n        \"gender\": \"Femenino\",\r\n        \"blood_type\": \"A+\",\r\n        \"emergency_contact_name\": \"Contacto Emergencia\",\r\n        \"emergency_contact_phone\": \"0987654321\",\r\n        \"nss_number\": \"987-65-4327\"\r\n    }\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}me",
+							"host": [
+								"{{base_url}}me"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Doctors",
+			"item": [
+				{
+					"name": "View specialtys list",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "{{base_url}}specialtys",
+							"host": [
+								"{{base_url}}specialtys"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Edit profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "9|oiJ1echmA6jgxQ6elWWhTgV7g6R2iPcNHwlXHc6284d0dce7",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"Nuevo Nombre del Doctor\",\r\n    \"doctor\": {\r\n        \"description\": \"Nueva descripción del doctor\",\r\n        \"license_number\": \"123456\",\r\n        \"profile_picture_url\": \"https://ejemplo.com/perfil.jpg\"\r\n    },\r\n    \"specialty_ids\": [1]\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -659,9 +780,9 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}appointments",
+							"raw": "{{base_url}}doctor-appointments",
 							"host": [
-								"{{base_url}}appointments"
+								"{{base_url}}doctor-appointments"
 							],
 							"query": [
 								{

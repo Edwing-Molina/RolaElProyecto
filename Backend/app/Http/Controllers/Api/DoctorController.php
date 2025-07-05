@@ -11,32 +11,15 @@ class DoctorController extends Controller
 
     public function index(Request $request)
     {
-         $query = Doctor::with(['user', 'specialtys', 'clinics']);
-
-        if ($request->has('search')) {
-            $search = $request->input('search');
-            $query->whereHas('user', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%");
-            })->orWhereHas('specialtys', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%");
-            });
-        }
-
-        if ($request->has('specialty_id')) {
-            $query->whereHas('specialtys', function ($q) use ($request) {
-                $q->where('id', $request->input('specialty_id'));
-            });
-        }
-
+         $filters = $request->only(['id', 'search', 'specialty_id', 'clinic_id']);
         $perPage = $request->input('per_page', 10);
-        $doctors = $query->paginate($perPage);
+        $doctors = Doctor::filter($filters, $perPage);
 
-        return response()->json($doctors);
-    }
+        $doctors->getCollection()->transform(function ($doctor) {
+            $doctor->makeHidden(['license_number', 'deleted_at', 'created_at', 'updated_at']);
+            return $doctor;
+        });
 
-    public function filterBySpecialty($specialty_id)
-    {
-        $doctors = Doctor::filterBySpecialty($specialty_id);
         return response()->json($doctors);
     }
 
