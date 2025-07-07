@@ -7,13 +7,18 @@ import '../../models/models.dart';
 class AuthService extends BaseService {
   static const String _tokenKey = 'auth_token';
   static const String _userKey = 'user_data';
+  static const String _roleKey = 'user_role';
 
   Future<User> login(String email, String password) async {
     try {
       final response = await http.post(
         Uri.parse('${BaseService.baseUrl}/mobile/login'),
         headers: headers,
-        body: json.encode({'email': email, 'password': password}),
+        body: json.encode({
+          'email': email,
+          'password': password,
+          'device_name': 'mobile_app',
+        }),
       );
 
       final apiResponse = handleResponse<Map<String, dynamic>>(
@@ -21,38 +26,45 @@ class AuthService extends BaseService {
         (data) => data,
       );
 
-      final user = User.fromJson(apiResponse['user']);
-      final token = apiResponse['token'];
+      // Verificar si la respuesta contiene los datos del usuario
+      User? user;
+      if (apiResponse.containsKey('user')) {
+        user = User.fromJson(apiResponse['user']);
+      } else {
+        // Si no hay datos del usuario, crear un usuario temporal
+        user = User(id: 0, name: 'Usuario', email: email);
+      }
 
-      // Guardar token y datos del usuario
-      await _saveAuthData(token, user);
+      final token = apiResponse['token'];
+      final role = apiResponse['role'];
+
+      await _saveAuthData(token, user, role);
 
       return user;
     } catch (e) {
+      print('Error detallado en login: $e');
       throw Exception('Error al iniciar sesión: ${e.toString()}');
     }
   }
 
-  /// Registra un nuevo usuario
   Future<User> register({
     required String nombre,
     required String email,
     required String password,
-    required String rol,
+    required String passwordConfirmation,
     String? telefono,
     String? cedula,
   }) async {
     try {
       final response = await http.post(
-        Uri.parse('${BaseService.baseUrl}/mobile/register'),
+        Uri.parse('${BaseService.baseUrl}/register'),
         headers: headers,
         body: json.encode({
-          'nombre': nombre,
+          'name': nombre,
+          'phone': telefono,
           'email': email,
           'password': password,
-          'rol': rol,
-          'telefono': telefono,
-          'cedula': cedula,
+          "password_confirmation": passwordConfirmation,
         }),
       );
 
@@ -63,9 +75,9 @@ class AuthService extends BaseService {
 
       final user = User.fromJson(apiResponse['user']);
       final token = apiResponse['token'];
+      final role = apiResponse['role'];
 
-      // Guardar token y datos del usuario
-      await _saveAuthData(token, user);
+      await _saveAuthData(token, user, role);
 
       return user;
     } catch (e) {
@@ -73,31 +85,27 @@ class AuthService extends BaseService {
     }
   }
 
-  /// Cierra la sesión del usuario
   Future<void> logout() async {
     try {
       final token = await getToken();
       if (token != null) {
         await http.post(
-          Uri.parse('${BaseService.baseUrl}/auth/logout'),
+          Uri.parse('${BaseService.baseUrl}/logout'),
           headers: headersWithAuth(token),
         );
       }
     } catch (e) {
-      // Ignorar errores de logout del servidor
+      throw Exception('Error al cerrar sesión: ${e.toString()}');
     } finally {
-      // Limpiar datos locales
       await _clearAuthData();
     }
   }
 
-  /// Obtiene el token de autenticación almacenado
   Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_tokenKey);
   }
 
-  /// Obtiene los datos del usuario almacenados
   Future<User?> getCurrentUser() async {
     final prefs = await SharedPreferences.getInstance();
     final userJson = prefs.getString(_userKey);
@@ -107,23 +115,27 @@ class AuthService extends BaseService {
     return null;
   }
 
-  /// Verifica si el usuario está autenticado
+  Future<String?> getUserRole() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_roleKey);
+  }
+
   Future<bool> isAuthenticated() async {
     final token = await getToken();
     return token != null;
   }
 
-  /// Guarda el token y datos del usuario
-  Future<void> _saveAuthData(String token, User user) async {
+  Future<void> _saveAuthData(String token, User user, String role) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, token);
     await prefs.setString(_userKey, json.encode(user.toJson()));
+    await prefs.setString(_roleKey, role);
   }
 
-  /// Limpia los datos de autenticación
   Future<void> _clearAuthData() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
     await prefs.remove(_userKey);
+    await prefs.remove(_roleKey);
   }
 }

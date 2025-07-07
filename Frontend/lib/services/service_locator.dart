@@ -1,5 +1,5 @@
 import 'auth/auth_service.dart';
-import 'cita/cita_service.dart';
+import 'profile/profile_service.dart';
 
 class ServiceLocator {
   static final ServiceLocator _instance = ServiceLocator._internal();
@@ -33,16 +33,13 @@ class ServiceLocator {
 
 final ServiceLocator serviceLocator = ServiceLocator();
 
-/// Aqui se inicializan todos los servicios de la aplicación
+/// Aqui se inicializan todos los servicios de la aplicación para que puedan ser utilizados en cualquier parte de la app.
 Future<void> setupServices() async {
   serviceLocator.registerSingleton<AuthService>(AuthService());
-  serviceLocator.registerSingleton<CitaService>(CitaService());
-
-  // Pueden registrar más servicios aquí
+  serviceLocator.registerSingleton<ProfileService>(ProfileService());
 }
 
-/// Acceso a los servicios registrados
 extension ServiceLocatorExtensions on ServiceLocator {
   AuthService get authService => get<AuthService>();
-  CitaService get citaService => get<CitaService>();
+  ProfileService get profileService => get<ProfileService>();
 }

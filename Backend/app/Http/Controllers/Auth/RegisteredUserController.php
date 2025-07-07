@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
@@ -19,7 +20,7 @@ class RegisteredUserController extends Controller
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function store(Request $request): Response
+    public function store(Request $request): JsonResponse
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -29,8 +30,6 @@ class RegisteredUserController extends Controller
 
         ]);
 
-        Log::info('Validation passed:', $request->all());
-
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
@@ -38,12 +37,7 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->string('password')),
         ]);
 
-        Log::info('User created:', $user->toArray());
-
         $user->assignRole('patient');
-
-        Log::info('Request data:', $request->all());
-        Log::info('User data:', $user->toArray());
 
         if(!$user->patient){
             Log::info('Creating patient profile for user:', ['user_id' => $user->id]);
@@ -62,16 +56,26 @@ class RegisteredUserController extends Controller
         }
         
 
-        
-
-        Log::info('Patient creation attempted:', $patient ? $patient->toArray() : 'Failed to create patient');
-
-        Log::info('Patient profile created:', $patient->toArray());
-
         event(new Registered($user));
 
         Auth::login($user);
 
-        return response()->noContent();
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        $role = $user->roles->first()->name ?? 'patient';
+
+        return response()->json([
+            'message' => 'Usuario registrado exitosamente',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'created_at' => $user->created_at,
+                'updated_at' => $user->updated_at,
+            ],
+            'token' => $token,
+            'role' => $role,
+        ], 201);
     }
 }

@@ -14,12 +14,27 @@ class Patient {
   @JsonKey(name: 'birth', fromJson: _dateFromJson, toJson: _dateToJson)
   final DateTime birth;
 
+  @JsonKey(name: 'gender')
+  final String? gender;
+
+  @JsonKey(name: 'blood_type')
+  final String? bloodType;
+
+  @JsonKey(name: 'emergency_contact_name')
+  final String? emergencyContactName;
+
+  @JsonKey(name: 'emergency_contact_phone')
+  final String? emergencyContactPhone;
+
+  @JsonKey(name: 'nss_number')
+  final String? nssNumber;
+
   @JsonKey(
     name: 'deleted_at',
     fromJson: _nullableDateFromJson,
     toJson: _nullableDateToJson,
   )
-  final DateTime? deletedAt; // Para SoftDeletes
+  final DateTime? deletedAt;
 
   // Relación con User
   @JsonKey(name: 'user')
@@ -29,6 +44,11 @@ class Patient {
     this.id,
     required this.userId,
     required this.birth,
+    this.gender,
+    this.bloodType,
+    this.emergencyContactName,
+    this.emergencyContactPhone,
+    this.nssNumber,
     this.deletedAt,
     this.user,
   });

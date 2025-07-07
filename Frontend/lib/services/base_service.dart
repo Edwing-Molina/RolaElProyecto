@@ -1,22 +1,20 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'config.dart';
 
 abstract class BaseService {
-  static const String baseUrl = 'http://sistema-citas-medicas.test/api';
+  static String get baseUrl => AppConfig.baseUrl;
 
-  //Headers comunes
   Map<String, String> get headers => {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
   };
 
-  // Headers de autenticación
   Map<String, String> headersWithAuth(String token) => {
     ...headers,
     'Authorization': 'Bearer $token',
   };
 
-  //respuestas HTTP y errores
   T handleResponse<T>(
     http.Response response,
     T Function(Map<String, dynamic>) parser,
@@ -41,7 +39,6 @@ abstract class BaseService {
     }
   }
 
-  /// Maneja listas de respuestas
   List<T> handleListResponse<T>(
     http.Response response,
     T Function(Map<String, dynamic>) parser,
