@@ -90,14 +90,11 @@ class ProfileService extends BaseService {
 
     // Datos específicos del paciente (tabla patients) en la estructura correcta
     final Map<String, dynamic> patientData = {};
-    if (birthDate != null)
-      patientData['birth'] = birthDate.toIso8601String().split('T')[0];
+    if (birthDate != null) patientData['birth'] = birthDate.toIso8601String().split('T')[0];
     if (gender != null) patientData['gender'] = gender;
     if (bloodType != null) patientData['blood_type'] = bloodType;
-    if (emergencyContactName != null)
-      patientData['emergency_contact_name'] = emergencyContactName;
-    if (emergencyContactPhone != null)
-      patientData['emergency_contact_phone'] = emergencyContactPhone;
+    if (emergencyContactName != null) patientData['emergency_contact_name'] = emergencyContactName;
+    if (emergencyContactPhone != null) patientData['emergency_contact_phone'] = emergencyContactPhone;
     if (nssNumber != null) patientData['nss_number'] = nssNumber;
 
     // Solo agregar el objeto patient si tiene datos
