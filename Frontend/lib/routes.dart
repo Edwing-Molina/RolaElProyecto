@@ -4,6 +4,7 @@ import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/auth/complete_profile_screen.dart';
 import 'screens/home/home_screen.dart';
+import 'screens/cita/screen_citas.dart';
 
 final router = GoRouter(
   initialLocation: '/login',
@@ -30,6 +31,10 @@ final router = GoRouter(
     GoRoute(
       path: '/complete-profile',
       builder: (context, state) => const CompleteProfileScreen(),
+    ),
+    GoRoute(
+      path: '/citas',
+      builder: (context, state) => const ScreenCitas(),
     ),
   ],
 );
