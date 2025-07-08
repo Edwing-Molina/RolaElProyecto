@@ -29,10 +29,10 @@ final router = GoRouter(
       path: '/register',
       builder: (context, state) => const ScreenRegistro(),
     ),
-    GoRoute(
+    /*GoRoute(
       path: '/complete-profile',
       builder: (context, state) => const CompleteProfileScreen(),
-    ),
+    ),*/
     GoRoute(
       path: '/citas',
       builder: (context, state) => const ScreenCitas(),

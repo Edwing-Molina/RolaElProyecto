@@ -2,7 +2,7 @@ class AppConfig {
   static const String environment = 'development';
   static const Map<String, String> baseUrls = {
     'development':
-        'http://192.168.1.177/sistema-citas-medicas/Backend/public/api',
+        'http://192.168.1.65:8000/api',
     'production': 'https://servidor-produccion.com/api',
   };
 

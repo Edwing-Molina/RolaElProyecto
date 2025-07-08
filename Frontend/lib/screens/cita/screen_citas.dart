@@ -17,7 +17,9 @@ class ScreenCitas extends StatefulWidget {
 class _ScreenCitasState extends State<ScreenCitas> {
   bool _isLoading = false;
   List<Appointment> _citas = [];
+  List<Appointment> _citasFiltradas = [];
   String? _userRole;
+  String _searchTerm = '';
 
   @override
   void initState() {
@@ -31,10 +33,13 @@ class _ScreenCitasState extends State<ScreenCitas> {
       final citasService = serviceLocator.serviceCitas;
       final authService = serviceLocator.authService;
       final role = await authService.getUserRole();
-      final citasResponse = await citasService.listarCitas();
+      final citasResponse = await citasService.listarCitas(role ?? '');
+
+      final citas = citasResponse.data ?? [];
 
       setState(() {
-        _citas = citasResponse.data ?? [];
+        _citas = citas;
+        _citasFiltradas = citas;
         _userRole = role;
       });
     } catch (e) {
@@ -47,6 +52,21 @@ class _ScreenCitasState extends State<ScreenCitas> {
     } finally {
       setState(() => _isLoading = false);
     }
+  }
+
+  void _filtrarCitas(String search) {
+    setState(() {
+      _searchTerm = search.toLowerCase();
+      _citasFiltradas = _citas.where((cita) {
+        final nombre = cita.patient?.user?.name.toLowerCase() ?? '';
+        final fecha = cita.appointmentDate.toLocal().toString().split(' ')[0].toLowerCase();
+        final estado = cita.status.toLowerCase();
+
+        return nombre.contains(_searchTerm) ||
+            fecha.contains(_searchTerm) ||
+            estado.contains(_searchTerm);
+      }).toList();
+    });
   }
 
   Future<void> _completarCita(int appointmentId) async {
@@ -79,31 +99,20 @@ class _ScreenCitasState extends State<ScreenCitas> {
       resizeToAvoidBottomInset: true,
       body: GradientBackground(
         child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: IntrinsicHeight(
-                    child: Column(
-                      children: [
-                        _buildAppBar(),
-                        const SizedBox(height: 10),
-                        const LogoSection(),
-                        const SizedBox(height: 10),
-                        Expanded(child: _buildCitasList()),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
+          child: Column(
+            children: [
+              _buildAppBar(),
+              const SizedBox(height: 10),
+              const LogoSection(),
+              _buildSearchBar(),
+              const SizedBox(height: 10),
+              Expanded(child: _buildCitasList()),
+            ],
           ),
         ),
       ),
     );
   }
-
 
   Widget _buildAppBar() {
     return Container(
@@ -134,6 +143,26 @@ class _ScreenCitasState extends State<ScreenCitas> {
     );
   }
 
+  Widget _buildSearchBar() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: TextField(
+        decoration: const InputDecoration(
+          hintText: 'Buscar por paciente, fecha o estado',
+          prefixIcon: Icon(Icons.search),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: EdgeInsets.symmetric(vertical: 12),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(30)),
+            borderSide: BorderSide.none,
+          ),
+        ),
+        onChanged: _filtrarCitas,
+      ),
+    );
+  }
+
   Widget _buildCitasList() {
     if (_isLoading) {
       return const Center(
@@ -141,7 +170,7 @@ class _ScreenCitasState extends State<ScreenCitas> {
       );
     }
 
-    if (_citas.isEmpty) {
+    if (_citasFiltradas.isEmpty) {
       return const Center(
         child: Text(
           'No hay citas disponibles.',
@@ -152,9 +181,9 @@ class _ScreenCitasState extends State<ScreenCitas> {
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      itemCount: _citas.length,
+      itemCount: _citasFiltradas.length,
       itemBuilder: (context, index) {
-        final cita = _citas[index];
+        final cita = _citasFiltradas[index];
         return _buildCitaCard(cita);
       },
     );
@@ -172,7 +201,6 @@ class _ScreenCitasState extends State<ScreenCitas> {
       child: Padding(
         padding: const EdgeInsets.all(15),
         child: Column(
-          mainAxisSize: MainAxisSize.min, // ✅ evita overflow vertical
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -202,7 +230,6 @@ class _ScreenCitasState extends State<ScreenCitas> {
                 text: 'Completar Cita',
                 onPressed: _isLoading ? null : () => _completarCita(cita.id!),
                 isLoading: _isLoading,
-                // El botón ya se adapta internamente con textScale
               ),
           ],
         ),
@@ -210,3 +237,4 @@ class _ScreenCitasState extends State<ScreenCitas> {
     );
   }
 }
+

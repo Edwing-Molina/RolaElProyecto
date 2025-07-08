@@ -9,35 +9,40 @@ class ServiceCitas extends BaseService {
   AuthService get _authService => serviceLocator.get<AuthService>();
 
   /// Lista las citas según rol (doctor o paciente)
-  Future<ApiResponse<List<Appointment>>> listarCitas() async {
+  Future<ApiResponse<List<Appointment>>> listarCitas(String rol) async {
     try {
       final token = await _authService.getToken();
-      final rol = await _authService.getUserRole();
-
-      if (token == null || rol == null) {
-        throw Exception('Sesión no válida');
-      }
+      if (token == null) throw Exception('Sesión no válida');
 
       String endpoint;
       if (rol == 'doctor') {
-        endpoint = '/appointments/doctor';
+        endpoint = '/doctor-appointments';
       } else if (rol == 'patient') {
-        endpoint = '/appointments/patient';
+        endpoint = '/patient-appointments';
       } else {
-        throw Exception('Rol no autorizado');
+        throw Exception('Rol no soportado');
       }
 
       final url = Uri.parse('${BaseService.baseUrl}$endpoint');
-
-      print('Solicitando citas en: $url para rol: $rol');
+      print('Solicitando citas en: $url');
 
       final response = await http.get(url, headers: headersWithAuth(token));
 
       return handleResponse(
         response,
         (data) {
-          final List citasJson = data['citas'] ?? [];
-          final citas = citasJson.map((e) => Appointment.fromJson(e)).toList();
+          final citasData = data['data'];
+          List<Appointment> citas = [];
+
+          if (citasData is List) {
+            citas = citasData
+                .where((e) => e != null && e['id'] != null)
+                .map((e) => Appointment.fromJson(Map<String, dynamic>.from(e)))
+                .toList();
+          } else if (citasData is Map && citasData['id'] != null) {
+            citas = [Appointment.fromJson(Map<String, dynamic>.from(citasData))];
+          }
+
           return ApiResponse<List<Appointment>>(
             success: true,
             data: citas,

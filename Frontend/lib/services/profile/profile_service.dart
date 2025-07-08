@@ -19,48 +19,44 @@ class ProfileService extends BaseService {
 
       final url = Uri.parse('${BaseService.baseUrl}/me');
 
-      print('Actualizando perfil en: $url');
-      print('Datos a enviar: ${json.encode(profileData)}');
-
       final response = await http.put(
         url,
         headers: headersWithAuth(token),
         body: json.encode(profileData),
       );
 
-      return handleResponse(
-        response,
-        (data) => ApiResponse<User>(
+      final responseData = json.decode(response.body);
+
+      if (response.statusCode == 200 && responseData['data'] != null) {
+        return ApiResponse<User>(
           success: true,
-          data: User.fromJson(data['user'] ?? data),
-          message: data['message'] ?? 'Perfil actualizado exitosamente',
-        ),
-      );
+          data: User.fromJson(responseData['data']),
+          message: responseData['message'] ?? 'Perfil actualizado exitosamente',
+        );
+      } else {
+        throw Exception('Error inesperado en la respuesta del backend');
+      }
     } catch (e) {
       throw Exception('Error al actualizar perfil: $e');
     }
   }
 
-  /// Obtiene el perfil del usuario autenticado
-  /// Endpoint: GET /api/me
   Future<ApiResponse<User>> getProfile() async {
     try {
       final token = await _authService.getToken();
       if (token == null) {
         throw Exception('No hay token de autenticación');
       }
-
+  
       final url = Uri.parse('${BaseService.baseUrl}/me');
 
-      print('Obteniendo perfil en: $url');
-
       final response = await http.get(url, headers: headersWithAuth(token));
-
+  
       return handleResponse(
         response,
         (data) => ApiResponse<User>(
           success: true,
-          data: User.fromJson(data['user'] ?? data),
+          data: User.fromJson(data['data'] ?? data),
           message: data['message'] ?? 'Perfil obtenido exitosamente',
         ),
       );
@@ -69,43 +65,26 @@ class ProfileService extends BaseService {
     }
   }
 
-  /// Prepara los datos para actualizar un perfil de paciente
   Map<String, dynamic> preparePatientProfileData({
-    String? name,
-    String? email,
-    String? phone,
-    DateTime? birthDate,
-    String? gender,
-    String? bloodType,
-    String? emergencyContactName,
-    String? emergencyContactPhone,
-    String? nssNumber,
+    required DateTime birthDate,
+    required String gender,
+    required String bloodType,
+    required String emergencyContactName,
+    required String emergencyContactPhone,
+    required String nssNumber,
   }) {
-    final Map<String, dynamic> data = {};
+    final Map<String, dynamic> patientData = {
+      'birth': birthDate.toIso8601String().split('T')[0],
+      'gender': gender,
+      'blood_type': bloodType,
+      'emergency_contact_name': emergencyContactName,
+      'emergency_contact_phone': emergencyContactPhone,
+      'nss_number': nssNumber,
+    };
 
-    // Datos del usuario (tabla users)
-    if (name != null) data['name'] = name;
-    if (email != null) data['email'] = email;
-    if (phone != null) data['phone'] = phone;
-
-    // Datos específicos del paciente (tabla patients) en la estructura correcta
-    final Map<String, dynamic> patientData = {};
-    if (birthDate != null) patientData['birth'] = birthDate.toIso8601String().split('T')[0];
-    if (gender != null) patientData['gender'] = gender;
-    if (bloodType != null) patientData['blood_type'] = bloodType;
-    if (emergencyContactName != null) patientData['emergency_contact_name'] = emergencyContactName;
-    if (emergencyContactPhone != null) patientData['emergency_contact_phone'] = emergencyContactPhone;
-    if (nssNumber != null) patientData['nss_number'] = nssNumber;
-
-    // Solo agregar el objeto patient si tiene datos
-    if (patientData.isNotEmpty) {
-      data['patient'] = patientData;
-    }
-
-    return data;
+    return {'patient': patientData};
   }
 
-  /// Prepara los datos para actualizar un perfil de doctor
   Map<String, dynamic> prepareDoctorProfileData({
     String? name,
     String? email,

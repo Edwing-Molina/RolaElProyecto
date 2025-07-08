@@ -39,7 +39,7 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error al cargar perfil: $e'),
+          content: Text('Error al cargar perfil: \$e'),
           backgroundColor: Colors.red,
         ),
       );
@@ -48,6 +48,11 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
         _isLoading = false;
       });
     }
+  }
+
+  String? formatDate(DateTime? date) {
+    if (date == null) return null;
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 
   @override
@@ -88,7 +93,7 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(width: 48), // Espacio para alinear
+          const SizedBox(width: 48),
         ],
       ),
     );
@@ -110,6 +115,9 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
       );
     }
 
+    final doctor = _usuario!.doctor;
+    final patient = _usuario!.patient;
+
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Card(
@@ -117,20 +125,75 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
         elevation: 6,
         child: Padding(
           padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildDetailRow('Nombre', _usuario!.name),
-              _buildDetailRow('Correo', _usuario!.email),
-              _buildDetailRow('Teléfono', _usuario!.phone ?? 'N/A'),
-              const SizedBox(height: 20),
-              CustomButton(
-                text: 'Editar Perfil',
-                onPressed: () => context.go('/perfil/edit'),
-              ),
-            ],
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildDetailRow('Nombre', _usuario!.name),
+                _buildDetailRow('Correo', _usuario!.email),
+                if (_usuario!.phone != null)
+                  _buildDetailRow('Teléfono', _usuario!.phone!),
+                const Divider(),
+
+                if (patient != null) ...[
+                  _buildSectionTitle('Información del Paciente'),
+                  _buildDetailRow(
+                    'Fecha de nacimiento',
+                    formatDate(patient.birth) ?? 'No especificada',
+                  ),
+                  if (patient.gender != null)
+                    _buildDetailRow('Género', patient.gender!),
+                  if (patient.bloodType != null)
+                    _buildDetailRow('Tipo de Sangre', patient.bloodType!),
+                  if (patient.emergencyContactName != null)
+                    _buildDetailRow('Contacto de Emergencia', patient.emergencyContactName!),
+                  if (patient.emergencyContactPhone != null)
+                    _buildDetailRow('Tel. de Emergencia', patient.emergencyContactPhone!),
+                  if (patient.nssNumber != null)
+                    _buildDetailRow('Número NSS', patient.nssNumber!),
+                ],
+
+                if (doctor != null) ...[
+                  _buildSectionTitle('Información del Doctor'),
+                  _buildDetailRow(
+                    'Especialidades',
+                    (doctor.specialties != null && doctor.specialties!.isNotEmpty)
+                        ? doctor.specialties!.map((s) => s.name).join(', ')
+                        : 'Sin especialidades',
+                  ),
+                  _buildDetailRow(
+                    'Clínicas Asociadas',
+                    (doctor.clinics != null && doctor.clinics!.isNotEmpty)
+                        ? doctor.clinics!
+                            .where((c) => c.clinic != null)
+                            .map((c) => c.clinic!.name)
+                            .join(', ')
+                        : 'Sin clínicas',
+                  ),
+                ],
+
+                const SizedBox(height: 20),
+                CustomButton(
+                  text: 'Editar Perfil',
+                  onPressed: () => context.go('/perfil/edit'),
+                ),
+              ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: AppColors.uadyBlue,
         ),
       ),
     );
@@ -165,3 +228,4 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
     );
   }
 }
+
