@@ -13,7 +13,6 @@ class CompleteProfileScreen extends StatefulWidget {
 
 class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _phoneController = TextEditingController();
   final _birthController = TextEditingController();
   final _emergencyContactNameController = TextEditingController();
   final _emergencyContactPhoneController = TextEditingController();
@@ -25,9 +24,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   bool _isLoading = false;
 
   final List<String> _genderOptions = [
-    'Masculino',
-    'Femenino',
-    'Prefiero no decirlo',
+    'masculino',
+    'femenino',
+    'prefiero no decirlo',
   ];
   final List<String> _bloodTypeOptions = [
     'A+',
@@ -42,7 +41,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
 
   @override
   void dispose() {
-    _phoneController.dispose();
     _birthController.dispose();
     _emergencyContactNameController.dispose();
     _emergencyContactPhoneController.dispose();
@@ -59,25 +57,18 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
 
     try {
       final profileService = serviceLocator.profileService;
-
-      // Preparar datos del perfil de paciente
       final profileData = profileService.preparePatientProfileData(
-        phone: _phoneController.text.trim(),
-        birthDate: _selectedBirthDate,
-        gender: _selectedGender,
-        bloodType: _selectedBloodType,
+        birthDate: _selectedBirthDate!,
+        gender: _selectedGender!,
+        bloodType: _selectedBloodType!,
         emergencyContactName: _emergencyContactNameController.text.trim(),
         emergencyContactPhone: _emergencyContactPhoneController.text.trim(),
         nssNumber: _nssNumberController.text.trim(),
       );
 
-      print('Actualizando perfil con datos: $profileData');
-
-      // Actualizar perfil
       final response = await profileService.updateProfile(profileData);
 
       if (mounted && response.success) {
-        // Mostrar mensaje de éxito
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(response.message),
@@ -268,7 +259,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
           key: _formKey,
           child: Column(
             children: [
-              _buildPhoneField(),
               SizedBox(height: spacing),
               _buildBirthDateField(),
               SizedBox(height: spacing),
@@ -288,24 +278,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
             ],
           ),
         );
-      },
-    );
-  }
-
-  Widget _buildPhoneField() {
-    return CustomTextField(
-      controller: _phoneController,
-      hintText: 'Número de teléfono',
-      icon: Icons.phone_outlined,
-      keyboardType: TextInputType.phone,
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'El teléfono es obligatorio';
-        }
-        if (value.length < 10) {
-          return 'Ingresa un número válido';
-        }
-        return null;
       },
     );
   }
