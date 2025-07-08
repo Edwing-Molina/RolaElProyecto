@@ -1,3 +1,4 @@
+import 'package:frontend/screens/busqueda/busqueda_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'services/services.dart';
 import 'screens/auth/login_screen.dart';
@@ -30,6 +31,10 @@ final router = GoRouter(
     GoRoute(
       path: '/complete-profile',
       builder: (context, state) => const CompleteProfileScreen(),
+    ),
+    GoRoute(
+      path: '/busqueda',
+      builder: (context, state) => const BusquedaScreen(),
     ),
   ],
 );

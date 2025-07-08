@@ -8,6 +8,10 @@ class ServiceLocator {
 
   final Map<Type, dynamic> _services = {};
 
+  get busquedaService => null;
+
+  get specialtyService => null;
+
   void registerSingleton<T>(T service) {
     _services[T] = service;
   }

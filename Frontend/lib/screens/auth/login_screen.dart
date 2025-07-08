@@ -76,20 +76,17 @@ class _ScreenLoginState extends State<ScreenLogin> {
                     MediaQuery.of(context).padding.top -
                     MediaQuery.of(context).padding.bottom,
               ),
-              child: IntrinsicHeight(
-                child: Column(
-                  children: [
-                    // Logo section responsive
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.25,
-                      child: const LogoSection(),
-                    ),
-                    // Form container responsive - removido Expanded
-                    _buildFormContainer(),
-                    // Spacer para empujar el contenido hacia arriba
-                    const Spacer(),
-                  ],
-                ),
+              child: Column(
+                children: [
+                  // Logo section responsive
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.25,
+                    child: const LogoSection(),
+                  ),
+                  // Form container responsive - removido Expanded
+                  _buildFormContainer(),
+                  // Spacer para empujar el contenido hacia arriba
+                ],
               ),
             ),
           ),

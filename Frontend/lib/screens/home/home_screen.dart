@@ -63,7 +63,9 @@ class _ScreenHomePageState extends State<ScreenHomePage> {
     if (isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-
+    if (userRole != 'patient' && userRole != 'doctor') {
+      return Scaffold(body: Center(child: Text('Acceso denegado :(')));
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('MedicalApp'),
@@ -121,37 +123,40 @@ class _ScreenHomePageState extends State<ScreenHomePage> {
               ),
               const SizedBox(height: 16),
 
-              // Grid de opciones
-              GridView.count(
-                crossAxisCount: 2,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+              Wrap(
+                spacing: 16,
+                runSpacing: 16,
                 children: [
-                  _buildMenuCard(
-                    icon: Icons.calendar_today,
-                    title: 'Mis Citas',
-                    subtitle: 'Ver y gestionar citas',
-                    onTap: () => context.go('/citas'),
+                  SizedBox(
+                    width: (MediaQuery.of(context).size.width - 64) / 3,
+                    height: (MediaQuery.of(context).size.height - 64) / 3,
+                    child: _buildMenuCard(
+                      icon: Icons.calendar_today,
+                      title: 'Mis Citas',
+                      subtitle: 'Ver y gestionar citas',
+                      onTap: () => context.go('/citas'),
+                    ),
                   ),
-                  _buildMenuCard(
-                    icon: Icons.search,
-                    title: 'Buscar Médicos',
-                    subtitle: 'Encuentra especialistas',
-                    onTap: () => context.go('/busqueda'),
-                  ),
-                  _buildMenuCard(
-                    icon: Icons.person,
-                    title: 'Mi Perfil',
-                    subtitle: 'Información personal',
-                    onTap: () => context.go('/perfil'),
-                  ),
-                  _buildMenuCard(
-                    icon: Icons.settings,
-                    title: 'Configuración',
-                    subtitle: 'Ajustes de la cuenta',
-                    onTap: () => context.go('/perfil/edit'),
+                  if (userRole == 'patient')
+                    SizedBox(
+                      width: (MediaQuery.of(context).size.width - 64) / 3,
+                      height: (MediaQuery.of(context).size.height - 64) / 3,
+                      child: _buildMenuCard(
+                        icon: Icons.search,
+                        title: 'Buscar Doctores',
+                        subtitle: 'Encuentra especialistas y agenda tu cita',
+                        onTap: () => context.go('/busqueda'),
+                      ),
+                    ),
+                  SizedBox(
+                    width: (MediaQuery.of(context).size.width - 64) / 3,
+                    height: (MediaQuery.of(context).size.height - 64) / 3,
+                    child: _buildMenuCard(
+                      icon: Icons.person,
+                      title: 'Mi Perfil',
+                      subtitle: 'Información personal',
+                      onTap: () => context.go('/perfil'),
+                    ),
                   ),
                 ],
               ),

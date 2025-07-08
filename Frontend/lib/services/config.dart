@@ -1,8 +1,7 @@
 class AppConfig {
   static const String environment = 'development';
   static const Map<String, String> baseUrls = {
-    'development':
-        'http://192.168.1.177/sistema-citas-medicas/Backend/public/api',
+    'development': 'http://public.test/api',
     'production': 'https://servidor-produccion.com/api',
   };
 
@@ -13,3 +12,4 @@ class AppConfig {
   static const int connectionTimeout = 30000;
   static const int receiveTimeout = 30000;
 }
+//192.168.1.254/sistema-citas-medicas/Backend/public

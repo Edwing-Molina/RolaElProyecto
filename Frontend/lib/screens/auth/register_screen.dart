@@ -97,16 +97,16 @@ class _ScreenRegistroState extends State<ScreenRegistro> {
                     MediaQuery.of(context).padding.top -
                     MediaQuery.of(context).padding.bottom,
               ),
-              child: IntrinsicHeight(
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.20,
-                      child: const LogoSection(),
-                    ),
-                    Expanded(child: _buildFormContainer()),
-                  ],
-                ),
+
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.20,
+                    child: const LogoSection(),
+                  ),
+                  // Form container responsive
+                  Expanded(child: _buildFormContainer()),
+                ],
               ),
             ),
           ),
