@@ -14,9 +14,11 @@ require __DIR__.'/auth.php';
 
 Route::middleware('auth:sanctum')->group(function () {
 
+    //funcionan usando solo el usuario autenticado (no reciben id)
     Route::get('/me',[ProfileController::class, 'show']);
     Route::put('/me',[ProfileController::class, 'update']);
-    Route::get('{id}/profile', [ProfileController::class, 'showOtherUser']);
+    
+    Route::get('show/{id}/profile', [ProfileController::class, 'showOtherUser']);
 
     Route::prefix('specialtys')->group(function () {
         Route::get('/', [SpecialtyController::class, 'index']);

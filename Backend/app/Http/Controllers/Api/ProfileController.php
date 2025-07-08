@@ -61,7 +61,19 @@ class ProfileController extends Controller
         $user->update($request->only(['name', 'phone']));
 
         if ($user->patient) {
-            $user->patient->update($request->input('patient', []));
+            $patientData = $request->input('patient', []);
+
+            if (isset($patientData['gender']) && !in_array($patientData['gender'], \App\Enums\Genres::toArray())) {
+                return response()->json([
+                    'message' => 'El género proporcionado no es válido.',
+                ], 422);
+            }
+
+            if (isset($patientData['gender'])) {
+                $user->patient->gender = $patientData['gender'];
+            }
+
+            $user->patient->update($patientData);
         }
 
         if ($user->doctor) {
