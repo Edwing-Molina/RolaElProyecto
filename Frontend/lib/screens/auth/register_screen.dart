@@ -59,7 +59,6 @@ class _ScreenRegistroState extends State<ScreenRegistro> {
       );
 
       if (mounted) {
-        // Redirigir a completar perfil en lugar de ir directo al home
         context.go('/complete-profile');
       }
     } catch (e) {
@@ -105,7 +104,6 @@ class _ScreenRegistroState extends State<ScreenRegistro> {
                       height: MediaQuery.of(context).size.height * 0.20,
                       child: const LogoSection(),
                     ),
-                    // Form container responsive
                     Expanded(child: _buildFormContainer()),
                   ],
                 ),
@@ -125,7 +123,7 @@ class _ScreenRegistroState extends State<ScreenRegistro> {
       width: double.infinity,
       margin: EdgeInsets.symmetric(
         horizontal: isSmallScreen ? 20 : 40,
-        vertical: 5, // Reducido de 10 a 5
+        vertical: 5,
       ),
       padding: EdgeInsets.all(isSmallScreen ? 20 : 30),
       decoration: BoxDecoration(
@@ -229,6 +227,15 @@ class _ScreenRegistroState extends State<ScreenRegistro> {
       hintText: 'Ingresa tu número de teléfono',
       icon: Icons.phone_outlined,
       keyboardType: TextInputType.phone,
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return 'Por favor ingresa tu número de teléfono';
+        }
+        if (!RegExp(r'^\+?[0-9]{10,15}$').hasMatch(value)) {
+          return 'Por favor ingresa un número válido';
+        }
+        return null;
+      },
     );
   }
 
