@@ -14,7 +14,7 @@ AvailableSchedule _$AvailableScheduleFromJson(Map<String, dynamic> json) =>
       date: DateTime.parse(json['date'] as String),
       startTime: AvailableSchedule._timeFromJson(json['start_time'] as String),
       endTime: AvailableSchedule._timeFromJson(json['end_time'] as String),
-      available: json['available'] as bool,
+      available: AvailableSchedule._boolFromJson(json['available']),
       doctor:
           json['doctor'] == null
               ? null

@@ -31,7 +31,6 @@ class AuthService extends BaseService {
       if (apiResponse.containsKey('user')) {
         user = User.fromJson(apiResponse['user']);
       } else {
-        // Si no hay datos del usuario, crear un usuario temporal
         user = User(id: 0, name: 'Usuario', email: email);
       }
 

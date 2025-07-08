@@ -13,3 +13,4 @@ class AppConfig {
   static const int connectionTimeout = 30000;
   static const int receiveTimeout = 30000;
 }
+//192.168.1.254/sistema-citas-medicas/Backend/public

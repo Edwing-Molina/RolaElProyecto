@@ -26,7 +26,7 @@ class AvailableSchedule {
   @JsonKey(name: 'end_time', fromJson: _timeFromJson, toJson: _timeToJson)
   final TimeOfDay endTime;
 
-  @JsonKey(name: 'available')
+  @JsonKey(name: 'available', fromJson: _boolFromJson)
   final bool available;
 
   // Relaciones
@@ -55,6 +55,13 @@ class AvailableSchedule {
   static TimeOfDay _timeFromJson(String timeString) {
     final parts = timeString.split(':');
     return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+  }
+
+  static bool _boolFromJson(dynamic value) {
+    if (value == null) return false;
+    if (value is bool) return value;
+    if (value is int) return value == 1;
+    return false;
   }
 
   static String _timeToJson(TimeOfDay time) {
