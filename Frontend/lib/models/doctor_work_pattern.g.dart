@@ -11,9 +11,7 @@ DoctorWorkPattern _$DoctorWorkPatternFromJson(Map<String, dynamic> json) =>
       id: (json['id'] as num?)?.toInt(),
       doctorId: (json['doctor_id'] as num).toInt(),
       clinicId: (json['clinic_id'] as num).toInt(),
-      dayOfWeek: DoctorWorkPattern._dayFromJson(
-        (json['day_of_week'] as num).toInt(),
-      ),
+      dayOfWeek: DoctorWorkPattern._dayFromJson(json['day_of_week'] as String),
       startTimePattern: DoctorWorkPattern._timeFromJson(
         json['start_time_pattern'] as String,
       ),

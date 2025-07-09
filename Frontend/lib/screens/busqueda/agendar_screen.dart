@@ -29,7 +29,7 @@ class _AgendarScreenState extends State<AgendarScreen> {
 
   // Para controlar qué bloque de días mostrar en el selector de días
   int _dayStartIndex = 0;
-  final int _visibleDaysCount = 5;
+  final int _visibleDaysCount = 3;
 
   @override
   void initState() {

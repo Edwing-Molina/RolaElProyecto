@@ -148,6 +148,17 @@ class _ScreenHomePageState extends State<ScreenHomePage> {
                         onTap: () => context.go('/busqueda'),
                       ),
                     ),
+                  if (userRole == 'doctor')
+                    SizedBox(
+                      width: (MediaQuery.of(context).size.width - 64) / 3,
+                      height: (MediaQuery.of(context).size.height - 64) / 3,
+                      child: _buildMenuCard(
+                        icon: Icons.schedule,
+                        title: 'Crear Horario',
+                        subtitle: 'Crear y administrar Horario',
+                        onTap: () => context.go('/work-pattern'),
+                      ),
+                    ),
                   SizedBox(
                     width: (MediaQuery.of(context).size.width - 64) / 3,
                     height: (MediaQuery.of(context).size.height - 64) / 3,
