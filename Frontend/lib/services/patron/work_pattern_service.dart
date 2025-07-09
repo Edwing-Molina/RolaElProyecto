@@ -56,6 +56,7 @@ class WorkPatternService {
     );
 
     final jsonData = jsonDecode(response.body);
+    print(jsonData);
 
     if (response.statusCode != 201) {
       return ApiResponse(
@@ -98,63 +99,101 @@ class WorkPatternService {
   }
 
   Future<ApiResponse<DoctorWorkPattern>> desactivarPatron(int id) async {
-    final token = await _authService.getToken();
-    if (token == null) throw Exception('Token no disponible');
+    try {
+      final token = await _authService.getToken();
+      print('Token obtenido para desactivar patrón: $token');
+      if (token == null) throw Exception('Token no disponible');
 
-    final url = Uri.parse('${BaseService.baseUrl}/work-patterns/$id');
-    final response = await http.put(url, headers: headersWithAuth(token));
-    final jsonData = jsonDecode(response.body);
+      final url = Uri.parse('${BaseService.baseUrl}/work-patterns/$id');
+      print('URL para desactivar patrón: $url');
 
-    if (response.statusCode != 200) {
+      final headers = headersWithAuth(token);
+      print('Headers: $headers');
+
+      final response = await http.put(url, headers: headers);
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
+      final jsonData = jsonDecode(response.body);
+
+      if (response.statusCode != 200) {
+        print('Error al desactivar patrón: ${jsonData['message']}');
+        return ApiResponse(
+          success: false,
+          message: jsonData['message'] ?? 'Error al desactivar patrón',
+        );
+      }
+
+      final data = DoctorWorkPattern.fromJson(jsonData['data']);
+      print('Patrón desactivado correctamente: $data');
+
+      return ApiResponse(
+        success: true,
+        data: data,
+        message: jsonData['message'] ?? 'Patrón desactivado correctamente',
+      );
+    } catch (e) {
+      print('Error inesperado en desactivarPatron: $e');
       return ApiResponse(
         success: false,
-        message: jsonData['message'] ?? 'Error al desactivar patrón',
+        message: 'Error inesperado al desactivar patrón: $e',
       );
     }
-
-    final data = DoctorWorkPattern.fromJson(jsonData['data']);
-
-    return ApiResponse(
-      success: true,
-      data: data,
-      message: jsonData['message'] ?? 'Patrón desactivado correctamente',
-    );
   }
 
   Future<ApiResponse<void>> generarHorarios(
     DateTime startDate,
     DateTime endDate,
   ) async {
-    final token = await _authService.getToken();
-    if (token == null) throw Exception('Token no disponible');
+    try {
+      final token = await _authService.getToken();
+      print('Token obtenido: $token');
+      if (token == null) throw Exception('Token no disponible');
 
-    final url = Uri.parse(
-      '${BaseService.baseUrl}/available-schedules/generate',
-    );
+      final url = Uri.parse(
+        '${BaseService.baseUrl}/doctor-available-schedules/generate',
+      );
+      print('URL: $url');
 
-    final body = {
-      'start_date': startDate.toIso8601String().split('T')[0],
-      'end_date': endDate.toIso8601String().split('T')[0],
-    };
+      final headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      };
 
-    final response = await http.post(
-      url,
-      headers: headersWithAuth(token),
-      body: json.encode(body),
-    );
+      final body = json.encode({
+        'start_date': startDate.toIso8601String().split('T')[0],
+        'end_date': endDate.toIso8601String().split('T')[0],
+      });
 
-    final jsonData = jsonDecode(response.body);
+      print('Headers: $headers');
+      print('Body: $body');
 
-    if (response.statusCode != 200) {
+      final response = await http.post(url, headers: headers, body: body);
+
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
+      final jsonData = jsonDecode(response.body);
+
+      if (response.statusCode != 200) {
+        print('Error al generar horarios: ${jsonData['message']}');
+        return ApiResponse(
+          success: false,
+          message: jsonData['message'] ?? 'Error al generar horarios',
+        );
+      }
+
+      print('Horarios generados exitosamente.');
+      return ApiResponse(
+        success: true,
+        message: jsonData['message'] ?? 'Horarios generados exitosamente',
+      );
+    } catch (e) {
+      print('Error inesperado: $e');
       return ApiResponse(
         success: false,
-        message: jsonData['message'] ?? 'Error al generar horarios',
+        message: 'Error inesperado al generar horarios: $e',
       );
     }
-
-    return ApiResponse(
-      success: true,
-      message: jsonData['message'] ?? 'Horarios generados exitosamente',
-    );
   }
 }

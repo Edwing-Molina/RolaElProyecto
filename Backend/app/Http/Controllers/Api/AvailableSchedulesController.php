@@ -37,9 +37,9 @@ class AvailableSchedulesController extends Controller
         $doctorId = $request->user()->doctor->id;
 
         
-        AvailableSchedule::generateSchedules($startDate, $endDate, $doctorId);
+        $generatedSchedules = AvailableSchedule::generateSchedules($startDate, $endDate, $doctorId);
 
-        return response()->json(['message' => 'Horarios generados exitosamente']);
+        return response()->json(['message' => 'Horarios generados exitosamente','data' => $generatedSchedules]);
     }
 
 }

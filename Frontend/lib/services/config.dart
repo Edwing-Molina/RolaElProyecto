@@ -7,7 +7,7 @@ class AppConfig {
   static const Map<String, Map<String, String>> platformUrls = {
     'development': {
       // Para desarrollo web (Flutter web)
-      'web': 'http://sistema-citas-medicas.test/api',
+      'web': 'http://public.test/api',
       // Para desarrollo móvil (Android/iOS)
       'mobile': 'http://192.168.1.177/sistema-citas-medicas/Backend/public/api',
     },

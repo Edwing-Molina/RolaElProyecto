@@ -48,10 +48,11 @@ class DoctorWorkPattern extends Model
         $exists = self::where('doctor_id', $data['doctor_id'])
             ->where('clinic_id', $data['clinic_id'])
             ->where('day_of_week', $data['day_of_week'])
+            ->where('is_active', true)
             ->exists();
 
         if ($exists) {
-            throw new \Exception('Ya existe un patrón de trabajo para este día en la misma clínica.');
+            throw new \Exception('Ya existe un patrón activo para este día en la misma clínica.');
         }
 
         // Crear el patrón de trabajo

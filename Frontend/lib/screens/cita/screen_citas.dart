@@ -79,6 +79,57 @@ class _ScreenCitasState extends State<ScreenCitas> {
     });
   }
 
+  Future<void> _confirmarCancelarCita(int appointmentId) async {
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Confirmar cancelación'),
+            content: const Text(
+              '¿Estás seguro de que quieres cancelar esta cita? Esta acción no se puede deshacer.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('No'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('Sí, cancelar'),
+              ),
+            ],
+          ),
+    );
+
+    if (confirmado == true) {
+      await _cancelarCita(appointmentId);
+    }
+  }
+
+  Future<void> _cancelarCita(int appointmentId) async {
+    setState(() => _isLoading = true);
+    try {
+      final citasService = serviceLocator.serviceCitas;
+      await citasService.cancelarCita(appointmentId);
+      await _loadCitas();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cita cancelada correctamente'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error al cancelar cita: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
   Future<void> _completarCita(int appointmentId) async {
     setState(() => _isLoading = true);
     try {
@@ -206,8 +257,8 @@ class _ScreenCitasState extends State<ScreenCitas> {
     final pacienteNombre = cita.patient?.user?.name ?? 'Paciente';
     final fecha =
         (cita.appointmentDate ?? cita.availableSchedule?.date)?.toLocal();
-    final hora = cita.availableSchedule?.startTime.hour;
-    final minute = cita.availableSchedule?.startTime.minute;
+    final startTime = cita.availableSchedule?.startTime;
+    final horaFormatted = startTime != null ? startTime.format(context) : 'N/D';
     final status = cita.status;
     final doctor = cita.doctor?.id;
     final clinicId = cita.availableSchedule?.clinicId;
@@ -239,7 +290,7 @@ class _ScreenCitasState extends State<ScreenCitas> {
                 ),
               ),
             const SizedBox(height: 6),
-            Text('Fecha: $formattedDate - $hora:$minute'),
+            Text('Fecha: $formattedDate - $horaFormatted'),
             const SizedBox(height: 6),
             Text(
               'Estado: $status',
@@ -250,6 +301,15 @@ class _ScreenCitasState extends State<ScreenCitas> {
                         : (status == 'cancelada' ? Colors.red : Colors.orange),
               ),
             ),
+            if (_userRole == 'patient' &&
+                status != 'completado' &&
+                status != 'cancelada')
+              CustomButton(
+                text: 'Cancelar cita',
+                onPressed:
+                    _isLoading ? null : () => _confirmarCancelarCita(cita.id!),
+                isLoading: _isLoading,
+              ),
             const SizedBox(height: 8),
             if (_userRole == 'doctor' &&
                 status != 'completado' &&
@@ -259,6 +319,7 @@ class _ScreenCitasState extends State<ScreenCitas> {
                 onPressed: _isLoading ? null : () => _completarCita(cita.id!),
                 isLoading: _isLoading,
               ),
+
             if (_userRole == 'doctor' && status == 'cancelada')
               CustomButton(
                 text: 'Quitar cita de la lista',
@@ -281,7 +342,7 @@ class _ScreenCitasState extends State<ScreenCitas> {
                           children: [
                             if (clinicId != null)
                               Text('Clínica Uady:$clinicId'),
-                            Text('Hora inicio: $hora:$minute'),
+                            Text('Hora inicio: $horaFormatted'),
                           ],
                         ),
                         actions: [
