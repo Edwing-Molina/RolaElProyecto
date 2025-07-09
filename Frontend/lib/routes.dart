@@ -1,4 +1,5 @@
 import 'package:frontend/screens/busqueda/busqueda_screen.dart';
+import 'package:frontend/screens/patron/work_pattern_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'services/services.dart';
 import 'screens/auth/login_screen.dart';
@@ -34,17 +35,15 @@ final router = GoRouter(
       path: '/complete-profile',
       builder: (context, state) => const CompleteProfileScreen(),
     ),
-    GoRoute(
-      path: '/citas',
-      builder: (context, state) => const ScreenCitas(),
-    ),
-    GoRoute(
-      path: '/perfil',
-      builder: (context, state) => const ScreenPerfil(),
-    ),
+    GoRoute(path: '/citas', builder: (context, state) => const ScreenCitas()),
+    GoRoute(path: '/perfil', builder: (context, state) => const ScreenPerfil()),
     GoRoute(
       path: '/busqueda',
       builder: (context, state) => const BusquedaScreen(),
+    ),
+    GoRoute(
+      path: '/work-pattern',
+      builder: (context, state) => const WorkPatternScreen(),
     ),
   ],
 );

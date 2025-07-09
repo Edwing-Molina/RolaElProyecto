@@ -76,12 +76,62 @@ class DoctorWorkPattern {
     this.clinic,
   });
 
-  static DayOfWeek _dayFromJson(int value) => DayOfWeek.fromValue(value);
-  static int _dayToJson(DayOfWeek day) => day.value;
+  static DayOfWeek _dayFromJson(String day) {
+    switch (day.toLowerCase()) {
+      case 'monday':
+        return DayOfWeek.monday;
+      case 'tuesday':
+        return DayOfWeek.tuesday;
+      case 'wednesday':
+        return DayOfWeek.wednesday;
+      case 'thursday':
+        return DayOfWeek.thursday;
+      case 'friday':
+        return DayOfWeek.friday;
+      case 'saturday':
+        return DayOfWeek.saturday;
+      case 'sunday':
+        return DayOfWeek.sunday;
+      default:
+        throw Exception('Día inválido: $day');
+    }
+  }
+
+  static String _dayToJson(DayOfWeek day) {
+    switch (day) {
+      case DayOfWeek.monday:
+        return 'Monday';
+      case DayOfWeek.tuesday:
+        return 'Tuesday';
+      case DayOfWeek.wednesday:
+        return 'Wednesday';
+      case DayOfWeek.thursday:
+        return 'Thursday';
+      case DayOfWeek.friday:
+        return 'Friday';
+      case DayOfWeek.saturday:
+        return 'Saturday';
+      case DayOfWeek.sunday:
+        return 'Sunday';
+    }
+  }
 
   static TimeOfDay _timeFromJson(String time) {
-    final parts = time.split(':');
-    return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+    try {
+      // Extraer la parte de la hora después de 'T'
+      final timePart = time.split('T').length > 1 ? time.split('T')[1] : '';
+
+      // Dividir por ':'
+      final parts = timePart.split(':');
+
+      final hour = parts.isNotEmpty ? int.parse(parts[0]) : 0;
+      final minute = parts.length > 1 ? int.parse(parts[1]) : 0;
+
+      return TimeOfDay(hour: hour, minute: minute);
+    } catch (e) {
+      // Por si hay error, devolver hora 0:00
+      return const TimeOfDay(hour: 0, minute: 0);
+    }
   }
 
   static String _timeToJson(TimeOfDay time) {
