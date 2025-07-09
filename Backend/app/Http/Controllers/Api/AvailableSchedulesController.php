@@ -15,33 +15,12 @@ class AvailableSchedulesController extends Controller
     
     public function index(Request $request)
     {
-        $user = $request->user();
-
-        if ($user->hasRole('doctor')) {
-            $doctorId = $user->doctor->id ?? null;
-            if (!$doctorId) {
-                return response()->json(['message' => 'No autorizado.'], 403);
-            }
-        } else if ($user->hasRole('patient')) {
-            $doctorId = $request->route('doctor_id');
-            if (!$doctorId) {
-                return response()->json(['message' => 'Debe proporcionar un ID de doctor.'], 400);
-            }
-        } else {
-            return response()->json(['message' => 'No autorizado.'], 403);
-        }
-
-        $query = AvailableSchedule::query()
-            ->where('doctor_id', $doctorId)
-            ->where('available', true);
-
-        $schedules = $query->orderBy('date')
-                        ->orderBy('start_time')
-                        ->get();
+        $filters = $request->only(['doctor_id', 'specialty_id', 'clinic_id', 'schedule_id', 'from_date', 'to_date']);
+        $schedules = AvailableSchedule::filter($filters);
 
         return response()->json([
             'count' => $schedules->count(),
-            'data' => $schedules,
+            'data' => $schedules
         ]);
     }
 

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servicio Médico UADY - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        /* Paleta de Colores */
+        :root {
+            --uady-blue: #002E5F;
+            --uady-gold: #C79316;
+            --white: #FFFFFF;
+            --light-gray: #F0F2F5; /* Un gris más suave para fondos */
+            --medium-gray: #CCCCCC;
+            --dark-gray: #333333;
+            --text-color-light: #555555; /* Color para texto secundario */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: var(--light-gray); /* Fondo general más claro */
+            color: var(--dark-gray);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            width: 100%;
+            background-color: var(--uady-blue);
+            color: var(--white);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: fixed; /* Fijo en la parte superior */
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+
+        .header .app-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header .app-title img {
+            height: 35px; /* Tamaño del logo en el header */
+            filter: brightness(0) invert(1); /* Para que sea blanco */
+        }
+
+
+        .header .logout-button {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.8em;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .header .logout-button:hover {
+            color: var(--uady-gold);
+        }
+
+        .main-content {
+            flex-grow: 1;
+            width: 100%;
+            max-width: 800px; /* Ancho máximo para el contenido */
+            padding: 20px;
+            padding-top: 90px; /* Espacio para el header fijo */
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 25px; /* Espacio entre secciones */
+        }
+
+        .user-info-card {
+            background-color: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            text-align: left;
+        }
+
+        .user-info-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.6em;
+            color: var(--uady-blue);
+            font-weight: 700;
+        }
+
+        .user-info-card p {
+            margin: 0;
+            font-size: 0.95em;
+            color: var(--text-color-light);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: var(--uady-blue);
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .grid-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Responsivo con min y max ancho */
+            gap: 20px; /* Espacio entre tarjetas */
+            justify-content: center; /* Centra los elementos si no llenan la fila */
+        }
+
+        .menu-card {
+            background-color: var(--white);
+            padding: 25px 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none; /* Para que el enlace no tenga subrayado */
+            color: inherit; /* Hereda el color del texto */
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px); /* Pequeño efecto de elevación al pasar el ratón */
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .menu-card .material-icons {
+            font-size: 3.5em; /* Tamaño grande para los iconos */
+            color: var(--uady-blue);
+            margin-bottom: 10px;
+        }
+
+        .menu-card h4 {
+            margin: 0 0 5px 0;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+
+        .menu-card p {
+            margin: 0;
+            font-size: 0.85em;
+            color: var(--text-color-light);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .main-content {
+                padding: 15px;
+                padding-top: 80px; /* Ajuste para móviles */
+                gap: 20px;
+            }
+            .header {
+                padding: 10px 15px;
+            }
+            .header .app-title {
+                font-size: 1.2em;
+            }
+            .header .app-title img {
+                height: 30px;
+            }
+            .header .logout-button {
+                font-size: 1.5em;
+            }
+            .user-info-card {
+                padding: 20px;
+            }
+            .user-info-card h3 {
+                font-size: 1.4em;
+            }
+            .section-title {
+                font-size: 1.3em;
+                margin-bottom: 10px;
+            }
+            .grid-menu {
+                grid-template-columns: 1fr; /* Una columna en pantallas muy pequeñas */
+            }
+            .menu-card {
+                padding: 20px 15px;
+            }
+            .menu-card .material-icons {
+                font-size: 3em;
+            }
+            .menu-card h4 {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="app-title">
+            <img src="https://www.uady.mx/wp-content/uploads/2016/10/UADY-LOGO.png" alt="Logo UADY">
+            Servicio Médico UADY
+        </div>
+        <button class="logout-button" title="Cerrar Sesión">
+            <span class="material-icons">logout</span>
+        </button>
+    </header>
+
+    <div class="main-content">
+        <div class="user-info-card">
+            <h3>¡Hola, Usuario!</h3>
+            <p>Rol: <span style="font-weight: 600;">Paciente</span></p>
+        </div>
+
+        <h3 class="section-title">Menú Principal</h3>
+
+        <div class="grid-menu">
+            <a href="#" class="menu-card">
+                <span class="material-icons">event_note</span>
+                <h4>Mis Citas</h4>
+                <p>Ver y gestionar tus citas.</p>
+            </a>
+            <a href="#" class="menu-card">
+                <span class="material-icons">search</span>
+                <h4>Buscar Doctores</h4>
+                <p>Encuentra especialistas y agenda tu cita.</p>
+            </a>
+            <a href="#" class="menu-card">
+                <span class="material-icons">person</span>
+                <h4>Mi Perfil</h4>
+                <p>Información personal y de contacto.</p>
+            </a>
+             <a href="#" class="menu-card">
+                <span class="material-icons">history</span>
+                <h4>Historial Médico</h4>
+                <p>Accede a tus registros médicos.</p>
+            </a>
+             <a href="#" class="menu-card">
+                <span class="material-icons">settings</span>
+                <h4>Configuración</h4>
+                <p>Ajustes de la aplicación.</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

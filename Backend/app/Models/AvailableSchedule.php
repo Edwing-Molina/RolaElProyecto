@@ -83,5 +83,38 @@ class AvailableSchedule extends Model
         }
     }
 
+    public static function filter($filters)
+    {
+        $query = self::query()->where('available', true);
 
+        if (isset($filters['doctor_id'])) {
+            $query->where('doctor_id', $filters['doctor_id']);
+        }
+
+        if (isset($filters['specialty_id'])) {
+            $query->whereHas('doctor.specialtys', function ($q) use ($filters) {
+                $q->where('id', $filters['specialty_id']);
+            });
+        }
+
+        if (isset($filters['clinic_id'])) {
+            $query->whereHas('doctor.clinics', function ($q) use ($filters) {
+                $q->where('id', $filters['clinic_id']);
+            });
+        }
+
+        if (isset($filters['schedule_id'])) {
+            $query->where('id', $filters['schedule_id']);
+        }
+
+        if (isset($filters['from_date'])) {
+            $query->where('date', '>=', $filters['from_date']);
+        }
+
+        if (isset($filters['to_date'])) {
+            $query->where('date', '<=', $filters['to_date']);
+        }
+
+        return $query->orderBy('date')->orderBy('start_time')->get();
+    }
 }

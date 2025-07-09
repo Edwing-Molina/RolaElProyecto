@@ -8,38 +8,36 @@ use App\Http\Controllers\Api\DoctorAppointmentController;
 use App\Http\Controllers\Api\PatientAppointmentController;
 use App\Http\Controllers\Api\AvailableSchedulesController;
 use App\Http\Controllers\Api\WorkPatternsController;
+use Illuminate\Support\Facades\Log;
 
 require __DIR__.'/auth.php';
 
 Route::middleware('auth:sanctum')->group(function () {
 
+    //funcionan usando solo el usuario autenticado (no reciben id)
     Route::get('/me',[ProfileController::class, 'show']);
     Route::put('/me',[ProfileController::class, 'update']);
+    
+    Route::get('show/{id}/profile', [ProfileController::class, 'showOtherUser']);
 
+    Route::prefix('specialtys')->group(function () {
+        Route::get('/', [SpecialtyController::class, 'index']);
+    });
+
+    Route::prefix('doctors')->group(function () {
+        Route::get('/', [DoctorController::class, 'index']);
+    });
 
     // Rutas para usuarios con el rol de pacientes
     Route::middleware('role:patient')->group(function() {
 
-        Route::apiResource('appointments',PatientAppointmentController::class);
+        Route::apiResource('patient-appointments', PatientAppointmentController::class);
 
-        Route::prefix('doctors')->group(function () {
-
-            Route::get('/', [DoctorController::class, 'index']);
-
-            Route::get('/{specialty_id}', [DoctorController::class, 'filterBySpecialty']);
-
-        });
-
-        Route::prefix('specialtys')->group(function () {
-
-            Route::get('/', [SpecialtyController::class, 'index']);
-
-        });
         
-        Route::prefix('available-schedules')->group(function () {
+        Route::prefix('patient-available-schedules')->group(function () {
 
-            Route::get('/{doctor_id}', [AvailableSchedulesController::class, 'index']);
-        
+            Route::get('/', [AvailableSchedulesController::class, 'index']);
+
         });
         
     });
@@ -47,7 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Rutas para usuarios con el rol de doctores
     Route::middleware('role:doctor')->group(function () {
 
-        Route::prefix('appointments')->group(function() {
+        Route::prefix('doctor-appointments')->group(function() {
 
             Route::get('/', [DoctorAppointmentController::class, 'index']);
 
@@ -55,7 +53,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 
             });
         
-        Route::prefix('available-schedules')->group(function() {
+        Route::prefix('doctor-available-schedules')->group(function() {
 
             Route::get('/', [AvailableSchedulesController::class, 'index']);
 

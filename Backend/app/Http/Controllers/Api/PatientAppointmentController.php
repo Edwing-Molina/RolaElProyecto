@@ -93,7 +93,7 @@ class PatientAppointmentController extends Controller
     }
 
 
-    public function update(Request $request, $appointment_id)
+public function update(Request $request, $appointment_id)
     {
         $user = $request->user();
 
@@ -104,14 +104,32 @@ class PatientAppointmentController extends Controller
 
         $appointment = Appointment::where('id', $appointment_id)
             ->where('patient_id', $patient->id)
+            ->with('availableSchedule')
             ->first();
 
         if (!$appointment) {
             return response()->json(['message' => 'Cita no encontrada o no pertenece al paciente.'], 404);
         }
 
-        $appointment->status = AppointmentStatus::Cancelada->value ?? 'cancelada';
+        if ($appointment->status === AppointmentStatus::Cancelada->value) {
+            return response()->json(['message' => 'La cita ya está cancelada.'], 400);
+        }
+
+        $appointmentDateTime = Carbon::parse($appointment->availableSchedule->date . ' ' . $appointment->availableSchedule->start_time);
+        
+        $now = Carbon::now();
+        $hoursUntilAppointment = $now->diffInHours($appointmentDateTime, false);
+
+        if ($hoursUntilAppointment < 24) {
+            return response()->json([
+                'message' => 'No se puede cancelar la cita. Debe cancelarla al menos 24 horas antes de la fecha y hora programada.',
+            ], 400);
+        }
+
+        $appointment->status = AppointmentStatus::Cancelada->value;
         $appointment->save();
+
+        $appointment->availableSchedule->update(['available' => true]);
 
         return response()->json([
             'message' => 'Cita cancelada correctamente.',
