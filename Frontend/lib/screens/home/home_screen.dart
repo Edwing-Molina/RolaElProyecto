@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/services.dart';
+import '../../core/constants/app_colors.dart';
+import '../../widgets/widgets.dart';
 
 class ScreenHomePage extends StatefulWidget {
   const ScreenHomePage({super.key});
@@ -22,17 +24,41 @@ class _ScreenHomePageState extends State<ScreenHomePage> {
 
   Future<void> _loadUserData() async {
     try {
+      final profileService = serviceLocator.get<ProfileService>();
       final authService = serviceLocator.authService;
-      final user = await authService.getCurrentUser();
+
+      final profileResponse = await profileService.getProfile();
+      final role = await authService.getUserRole();
+
+      if (profileResponse.success && profileResponse.data != null) {
+        setState(() {
+          userName = profileResponse.data!.name;
+          userRole = role;
+          isLoading = false;
+        });
+      } else {
+        _loadUserDataFromCache();
+      }
+    } catch (e) {
+      _loadUserDataFromCache();
+    }
+  }
+
+  Future<void> _loadUserDataFromCache() async {
+    try {
+      final authService = serviceLocator.authService;
+      final user = await authService.getCurrentUser(forceRefresh: false);
       final role = await authService.getUserRole();
 
       setState(() {
-        userName = user?.name;
+        userName = user?.name ?? 'Usuario';
         userRole = role;
         isLoading = false;
       });
-    } catch (e) {
+    } catch (cacheError) {
       setState(() {
+        userName = 'Usuario';
+        userRole = null;
         isLoading = false;
       });
     }
@@ -61,105 +87,49 @@ class _ScreenHomePageState extends State<ScreenHomePage> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        backgroundColor: AppColors.lightBackground,
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
+
     if (userRole != 'patient' && userRole != 'doctor') {
-      return Scaffold(body: Center(child: Text('Acceso denegado :(')));
+      return Scaffold(
+        backgroundColor: AppColors.lightBackground,
+        body: const Center(child: Text('Acceso denegado :(')),
+      );
     }
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('MedicalApp'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: _logout,
-            tooltip: 'Cerrar Sesión',
-          ),
-        ],
-      ),
+      backgroundColor: AppColors.lightBackground,
+      appBar: CustomAppBar(title: 'Servicio Médico UADY', onLogout: _logout),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(maxWidth: 800),
+          margin: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.only(top: 20, bottom: 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Saludo al usuario
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '¡Hola, ${userName ?? 'Usuario'}!',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2C3E50),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Rol: ${userRole ?? 'No definido'}',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: Color(0xFF7F8C8D),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              UserInfoCard(
+                userName: userName ?? 'Usuario',
+                userRole: userRole ?? 'No definido',
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 25),
 
-              // Opciones del menú
               const Text(
                 'Menú Principal',
                 style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2C3E50),
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.uadyBlue,
+                  fontFamily: 'Poppins',
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 15),
 
-              Wrap(
-                spacing: 16,
-                runSpacing: 16,
-                children: [
-                  SizedBox(
-                    width: (MediaQuery.of(context).size.width - 64) / 3,
-                    height: (MediaQuery.of(context).size.height - 64) / 3,
-                    child: _buildMenuCard(
-                      icon: Icons.calendar_today,
-                      title: 'Mis Citas',
-                      subtitle: 'Ver y gestionar citas',
-                      onTap: () => context.go('/citas'),
-                    ),
-                  ),
-                  if (userRole == 'patient')
-                    SizedBox(
-                      width: (MediaQuery.of(context).size.width - 64) / 3,
-                      height: (MediaQuery.of(context).size.height - 64) / 3,
-                      child: _buildMenuCard(
-                        icon: Icons.search,
-                        title: 'Buscar Doctores',
-                        subtitle: 'Encuentra especialistas y agenda tu cita',
-                        onTap: () => context.go('/busqueda'),
-                      ),
-                    ),
-                  SizedBox(
-                    width: (MediaQuery.of(context).size.width - 64) / 3,
-                    height: (MediaQuery.of(context).size.height - 64) / 3,
-                    child: _buildMenuCard(
-                      icon: Icons.person,
-                      title: 'Mi Perfil',
-                      subtitle: 'Información personal',
-                      onTap: () => context.go('/perfil'),
-                    ),
-                  ),
-                ],
-              ),
+              GridMenu(userRole: userRole ?? '', onNavigate: _navigateToRoute),
             ],
           ),
         ),
@@ -167,43 +137,7 @@ class _ScreenHomePageState extends State<ScreenHomePage> {
     );
   }
 
-  Widget _buildMenuCard({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      elevation: 2,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 40, color: const Color(0xFF4A90E2)),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2C3E50),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF7F8C8D)),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  void _navigateToRoute(String route) {
+    context.go(route);
   }
 }
