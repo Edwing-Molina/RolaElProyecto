@@ -6,7 +6,7 @@ class AppConfig {
   // URLs para diferentes plataformas
   static const Map<String, Map<String, String>> platformUrls = {
     'development': {
-      'web': 'http://sistema-citas-medicas.test/api',
+      'web':  'http://192.168.1.65:8000/api',
       'mobile': 'http://192.168.1.177/sistema-citas-medicas/Backend/public/api',
     },
     'production': {

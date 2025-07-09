@@ -20,6 +20,7 @@ Patient _$PatientFromJson(Map<String, dynamic> json) => Patient(
       json['user'] == null
           ? null
           : User.fromJson(json['user'] as Map<String, dynamic>),
+  description: json['description'] as String?,
 );
 
 Map<String, dynamic> _$PatientToJson(Patient instance) => <String, dynamic>{
@@ -33,4 +34,5 @@ Map<String, dynamic> _$PatientToJson(Patient instance) => <String, dynamic>{
   'nss_number': instance.nssNumber,
   'deleted_at': Patient._nullableDateToJson(instance.deletedAt),
   'user': instance.user?.toJson(),
+  'description': instance.description,
 };

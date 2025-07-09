@@ -25,9 +25,7 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
   }
 
   Future<void> _loadPerfil() async {
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
     try {
       final perfilService = serviceLocator.profileService;
@@ -35,18 +33,22 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
 
       setState(() {
         _usuario = response.data;
+        // DEBUG: Mostrar lo que trae del backend
+        final doctor = _usuario?.doctor;
+        debugPrint('Doctor description: ${doctor?.description}');
+        debugPrint('Doctor license: ${doctor?.licenseNumber}');
+        debugPrint('Especialidades: ${doctor?.specialties?.map((s) => s.name).toList()}');
+        debugPrint('Clínicas: ${doctor?.clinics?.map((c) => c.clinic?.name).toList()}');
       });
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error al cargar perfil: \$e'),
+          content: Text('Error al cargar perfil: $e'),
           backgroundColor: Colors.red,
         ),
       );
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      setState(() => _isLoading = false);
     }
   }
 
@@ -155,11 +157,18 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
 
                 if (doctor != null) ...[
                   _buildSectionTitle('Información del Doctor'),
+
+                  if (doctor.description != null && doctor.description!.isNotEmpty)
+                    _buildDetailRow('Descripción', doctor.description!),
+
+                  if (doctor.licenseNumber != null && doctor.licenseNumber!.isNotEmpty)
+                    _buildDetailRow('Número de Licencia', doctor.licenseNumber!),
+
                   _buildDetailRow(
                     'Especialidades',
                     (doctor.specialties != null && doctor.specialties!.isNotEmpty)
                         ? doctor.specialties!.map((s) => s.name).join(', ')
-                        : 'Sin especialidades',
+                        : 'No asignadas',
                   ),
                   _buildDetailRow(
                     'Clínicas Asociadas',
@@ -168,7 +177,7 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
                             .where((c) => c.clinic != null)
                             .map((c) => c.clinic!.name)
                             .join(', ')
-                        : 'Sin clínicas',
+                        : 'No asignadas',
                   ),
                 ],
 
@@ -228,4 +237,6 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
     );
   }
 }
+
+
 

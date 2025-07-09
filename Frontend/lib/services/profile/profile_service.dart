@@ -8,21 +8,18 @@ import '../../models/models.dart';
 class ProfileService extends BaseService {
   AuthService get _authService => serviceLocator.get<AuthService>();
 
-  Future<ApiResponse<User>> updateProfile(
-    Map<String, dynamic> profileData,
-  ) async {
+  Future<ApiResponse<User>> updateProfile(Map<String, dynamic> profileData) async {
     try {
       final token = await _authService.getToken();
-      if (token == null) {
-        throw Exception('No hay token de autenticación');
-      }
+      if (token == null) throw Exception('No hay token de autenticación');
 
       final url = Uri.parse('${BaseService.baseUrl}/me');
+      final body = json.encode(profileData);
 
       final response = await http.put(
         url,
         headers: headersWithAuth(token),
-        body: json.encode(profileData),
+        body: body,
       );
 
       final responseData = json.decode(response.body);
@@ -34,12 +31,13 @@ class ProfileService extends BaseService {
           message: responseData['message'] ?? 'Perfil actualizado exitosamente',
         );
       } else {
-        throw Exception('Error inesperado en la respuesta del backend');
+        throw Exception(responseData['message'] ?? 'Error inesperado en la respuesta del backend');
       }
     } catch (e) {
       throw Exception('Error al actualizar perfil: $e');
     }
   }
+
 
   Future<ApiResponse<User>> getProfile() async {
     try {

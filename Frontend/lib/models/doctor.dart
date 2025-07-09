@@ -34,6 +34,12 @@ class Doctor {
   @JsonKey(name: 'available_schedules')
   final List<AvailableSchedule>? availableSchedules;
 
+  @JsonKey(name: 'description')
+  final String? description;
+
+  @JsonKey(name: 'license_number')
+final String? licenseNumber;
+
   Doctor({
     this.id,
     required this.userId,
@@ -43,6 +49,8 @@ class Doctor {
     this.clinics,
     this.appointments,
     this.availableSchedules,
+    this.description,
+    this.licenseNumber,
   });
 
   factory Doctor.fromJson(Map<String, dynamic> json) => _$DoctorFromJson(json);

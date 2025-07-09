@@ -7,6 +7,7 @@ import 'screens/auth/complete_profile_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/cita/screen_citas.dart';
 import 'screens/auth/screen_profile.dart';
+import 'screens/auth/update_profile_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/login',
@@ -45,6 +46,10 @@ final router = GoRouter(
     GoRoute(
       path: '/busqueda',
       builder: (context, state) => const BusquedaScreen(),
+    ),
+    GoRoute(
+      path: '/perfil/edit',
+      builder: (context, state) => const ScreenEditarPerfil(),
     ),
   ],
 );

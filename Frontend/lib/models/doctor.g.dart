@@ -33,6 +33,8 @@ Doctor _$DoctorFromJson(Map<String, dynamic> json) => Doctor(
       (json['available_schedules'] as List<dynamic>?)
           ?.map((e) => AvailableSchedule.fromJson(e as Map<String, dynamic>))
           .toList(),
+  description: json['description'] as String?,
+  licenseNumber: json['license_number'] as String?,
 );
 
 Map<String, dynamic> _$DoctorToJson(Doctor instance) => <String, dynamic>{
@@ -45,4 +47,6 @@ Map<String, dynamic> _$DoctorToJson(Doctor instance) => <String, dynamic>{
   'appointments': instance.appointments?.map((e) => e.toJson()).toList(),
   'available_schedules':
       instance.availableSchedules?.map((e) => e.toJson()).toList(),
+  'description': instance.description,
+  'license_number': instance.licenseNumber,
 };
