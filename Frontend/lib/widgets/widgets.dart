@@ -16,3 +16,9 @@ export 'forms/birth_date_field.dart';
 
 // Profile widgets - Específicos para perfiles
 export 'profile/profile_form_header.dart';
+
+// Home widgets - Específicos para la pantalla principal
+export 'home/user_info_card.dart';
+export 'home/menu_card.dart';
+export 'home/custom_app_bar.dart';
+export 'home/grid_menu.dart';

@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../base_service.dart';
 import '../app_environment.dart';
+import '../service_locator.dart';
+import '../profile/profile_service.dart';
 import '../../models/models.dart';
 
 class AuthService extends BaseService {
@@ -158,15 +160,6 @@ class AuthService extends BaseService {
     return prefs.getString(_tokenKey);
   }
 
-  Future<User?> getCurrentUser() async {
-    final prefs = await SharedPreferences.getInstance();
-    final userJson = prefs.getString(_userKey);
-    if (userJson != null) {
-      return User.fromJson(json.decode(userJson));
-    }
-    return null;
-  }
-
   Future<String?> getUserRole() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_roleKey);
@@ -175,6 +168,64 @@ class AuthService extends BaseService {
   Future<bool> isAuthenticated() async {
     final token = await getToken();
     return token != null;
+  }
+
+  /// Obtiene la información del usuario desde el endpoint /me usando ProfileService
+  Future<User?> fetchUserFromApi() async {
+    try {
+      final profileService = serviceLocator.get<ProfileService>();
+
+      AppEnvironment.printDebug(
+        'Fetching user info from /me endpoint via ProfileService',
+      );
+
+      final profileResponse = await profileService.getProfile();
+
+      if (profileResponse.success && profileResponse.data != null) {
+        final user = profileResponse.data!;
+
+        // Actualizar la información del usuario en SharedPreferences
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_userKey, json.encode(user.toJson()));
+
+        AppEnvironment.printDebug('User info updated: ${user.name}');
+        return user;
+      } else {
+        throw Exception(
+          'Error al obtener información del usuario desde ProfileService',
+        );
+      }
+    } catch (e) {
+      AppEnvironment.printDebug('Error fetching user from API: $e');
+
+      // Si es error de autenticación, limpiar datos
+      if (e.toString().contains('No hay token de autenticación') ||
+          e.toString().contains('401')) {
+        await _clearAuthData();
+        throw Exception(
+          'Sesión expirada. Por favor, inicia sesión nuevamente.',
+        );
+      }
+
+      rethrow;
+    }
+  }
+
+  Future<User?> getCurrentUser({bool forceRefresh = false}) async {
+    if (forceRefresh) {
+      return await fetchUserFromApi();
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final userJson = prefs.getString(_userKey);
+    if (userJson != null) {
+      try {
+        return User.fromJson(json.decode(userJson));
+      } catch (e) {
+        AppEnvironment.printDebug('Error parsing cached user data: $e');
+      }
+    }
+    return await fetchUserFromApi();
   }
 
   Future<void> saveAuthData(String token, User user, String role) async {

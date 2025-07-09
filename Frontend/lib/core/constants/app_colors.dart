@@ -11,4 +11,9 @@ class AppColors {
   static const blueGradient = Color(0xFF004F99);
   static const white = Color(0xFFFFFFFF);
   static const black = Color(0xFF000000);
+
+  // Nuevos colores para el diseño moderno
+  static const lightBackground = Color(0xFFF0F2F5);
+  static const mediumGray = Color(0xFFCCCCCC);
+  static const textColorLight = Color(0xFF555555);
 }

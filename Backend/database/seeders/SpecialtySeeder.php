@@ -16,5 +16,9 @@ class SpecialtySeeder extends Seeder
         $specialty = Specialty::create([
             'name' => 'Dermatologia',
         ]);
+
+        $specialty2 = Specialty::create([
+            'name' => 'Pediatria',
+        ]);
     }
 }

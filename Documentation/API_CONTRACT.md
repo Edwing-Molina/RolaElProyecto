@@ -67,12 +67,13 @@
         "description": "Nueva descripción del doctor",
         "license_number": "123456",
         "profile_picture_url": "https://ejemplo.com/perfil.jpg"
-    }
+    },
+    "specialty_ids": [1,2]
 }
 ```
 
 ### Ver otros perfiles
-- **GET** `{id}/profile`  
+- **GET** `show/{id}/profile`  
   **Descripción:** Obtiene la información de un usuario registrado.  
   **Middleware:** `auth:sanctum`
 
