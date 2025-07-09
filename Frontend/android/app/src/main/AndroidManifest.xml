@@ -35,5 +35,12 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+<<<<<<< HEAD
         </queries>
 </manifest>
+=======
+    </queries>
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_DEVICE_CONFIG"/>
+</manifest>
+>>>>>>> 82f90d1 (fix: actualizacion de citas para doctores y pacientes)

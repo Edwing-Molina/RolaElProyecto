@@ -44,6 +44,9 @@ class AgendarService extends BaseService {
       body: json.encode({'available_schedule_id': availableScheduleId}),
     );
 
-    return handleResponse(response, (json) => Appointment.fromJson(json));
+    return handleResponse(
+      response,
+      (json) => Appointment.fromJson(json['appointment']),
+    );
   }
 }

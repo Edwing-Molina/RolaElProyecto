@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../services/services.dart';
 import '../../models/models.dart';
 import '../../core/constants/app_colors.dart';
@@ -33,9 +34,8 @@ class _ScreenCitasState extends State<ScreenCitas> {
       final citasService = serviceLocator.serviceCitas;
       final authService = serviceLocator.authService;
       final role = await authService.getUserRole();
-      final citasResponse = await citasService.listarCitas(role ?? '');
 
-      final citas = citasResponse.data ?? [];
+      final citas = await citasService.listarCitas(role ?? '');
 
       setState(() {
         _citas = citas;
@@ -57,15 +57,25 @@ class _ScreenCitasState extends State<ScreenCitas> {
   void _filtrarCitas(String search) {
     setState(() {
       _searchTerm = search.toLowerCase();
-      _citasFiltradas = _citas.where((cita) {
-        final nombre = cita.patient?.user?.name.toLowerCase() ?? '';
-        final fecha = cita.appointmentDate.toLocal().toString().split(' ')[0].toLowerCase();
-        final estado = cita.status.toLowerCase();
+      _citasFiltradas =
+          _citas.where((cita) {
+            if (cita.status.toLowerCase() == 'completado') return false;
 
-        return nombre.contains(_searchTerm) ||
-            fecha.contains(_searchTerm) ||
-            estado.contains(_searchTerm);
-      }).toList();
+            final nombre = cita.patient?.user?.name.toLowerCase() ?? '';
+            final fecha =
+                (cita.appointmentDate ?? cita.availableSchedule?.date)
+                    ?.toLocal()
+                    .toString()
+                    .split(' ')
+                    .first
+                    .toLowerCase() ??
+                '';
+            final estado = cita.status.toLowerCase();
+
+            return nombre.contains(_searchTerm) ||
+                fecha.contains(_searchTerm) ||
+                estado.contains(_searchTerm);
+          }).toList();
     });
   }
 
@@ -169,11 +179,14 @@ class _ScreenCitasState extends State<ScreenCitas> {
         child: CircularProgressIndicator(color: AppColors.uadyBlue),
       );
     }
-
-    if (_citasFiltradas.isEmpty) {
+    final citasVisibles =
+        _citasFiltradas
+            .where((c) => c.status != 'completado' && c.status != 'cancelada')
+            .toList();
+    if (citasVisibles.isEmpty) {
       return const Center(
         child: Text(
-          'No hay citas disponibles.',
+          'No tienes citas por el momento',
           style: TextStyle(color: AppColors.white, fontSize: 16),
         ),
       );
@@ -181,9 +194,9 @@ class _ScreenCitasState extends State<ScreenCitas> {
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      itemCount: _citasFiltradas.length,
+      itemCount: citasVisibles.length,
       itemBuilder: (context, index) {
-        final cita = _citasFiltradas[index];
+        final cita = citasVisibles[index];
         return _buildCitaCard(cita);
       },
     );
@@ -191,50 +204,99 @@ class _ScreenCitasState extends State<ScreenCitas> {
 
   Widget _buildCitaCard(Appointment cita) {
     final pacienteNombre = cita.patient?.user?.name ?? 'Paciente';
-    final fecha = cita.appointmentDate.toLocal().toString().split(' ')[0];
+    final fecha =
+        (cita.appointmentDate ?? cita.availableSchedule?.date)?.toLocal();
+    final hora = cita.availableSchedule?.startTime.hour;
+    final minute = cita.availableSchedule?.startTime.minute;
     final status = cita.status;
-
+    final doctor = cita.doctor?.id;
+    final clinicId = cita.availableSchedule?.clinicId;
+    final formattedDate =
+        fecha != null ? DateFormat('dd/MM/yyyy').format(fecha) : 'N/D';
     return Card(
       margin: const EdgeInsets.only(bottom: 15),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 3,
       child: Padding(
-        padding: const EdgeInsets.all(15),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Paciente: $pacienteNombre',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: AppColors.uadyBlue,
-                fontSize: 16,
+            if (_userRole == 'doctor')
+              Text(
+                'Paciente: $pacienteNombre',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Fecha: $fecha',
-              style: const TextStyle(color: AppColors.darkGray),
-            ),
-            const SizedBox(height: 8),
+            if (_userRole == 'patient')
+              Text(
+                'Doctor $doctor',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            const SizedBox(height: 6),
+            Text('Fecha: $formattedDate - $hora:$minute'),
+            const SizedBox(height: 6),
             Text(
               'Estado: $status',
               style: TextStyle(
-                color: status == 'completed' ? Colors.green : Colors.orange,
-                fontWeight: FontWeight.w600,
+                color:
+                    status == 'completado'
+                        ? Colors.green
+                        : (status == 'cancelada' ? Colors.red : Colors.orange),
               ),
             ),
-            const SizedBox(height: 10),
-            if (_userRole == 'doctor' && status != 'completed')
+            const SizedBox(height: 8),
+            if (_userRole == 'doctor' &&
+                status != 'completado' &&
+                status != 'cancelada')
               CustomButton(
                 text: 'Completar Cita',
                 onPressed: _isLoading ? null : () => _completarCita(cita.id!),
                 isLoading: _isLoading,
               ),
+            if (_userRole == 'doctor' && status == 'cancelada')
+              CustomButton(
+                text: 'Quitar cita de la lista',
+                onPressed: _isLoading ? null : () => _completarCita(cita.id!),
+                isLoading: _isLoading,
+              ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.info_outline),
+              label: const Text('Más información'),
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder:
+                      (context) => AlertDialog(
+                        title: const Text('Detalles de la Cita'),
+                        content: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (clinicId != null)
+                              Text('Clínica Uady:$clinicId'),
+                            Text('Hora inicio: $hora:$minute'),
+                          ],
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Cerrar'),
+                          ),
+                        ],
+                      ),
+                );
+              },
+            ),
           ],
         ),
       ),
     );
   }
 }
-

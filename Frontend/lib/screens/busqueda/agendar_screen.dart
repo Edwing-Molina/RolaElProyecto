@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:frontend/models/available_schedule.dart';
 import 'package:frontend/services/busqueda/agendar_service.dart';
@@ -331,7 +332,23 @@ class _AgendarScreenState extends State<AgendarScreen> {
                         schedule.clinic?.id.toString() ?? 'Clínica Uady',
                       ),
                       trailing: ElevatedButton(
-                        onPressed: () => _bookAppointment(schedule.id!),
+                        onPressed: () async {
+                          try {
+                            await _bookAppointment(
+                              schedule.id!,
+                            ); // hace el POST
+                            if (context.mounted) {
+                              context.go('/citas'); // redirige si todo fue bien
+                            }
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Error al agendar: $e'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        },
                         child: const Text('Agendar'),
                       ),
                     ),

@@ -8,9 +8,11 @@ part of 'appointment.dart';
 
 Appointment _$AppointmentFromJson(Map<String, dynamic> json) => Appointment(
   id: (json['id'] as num?)?.toInt(),
-  doctorId: (json['doctor_id'] as num).toInt(),
   patientId: (json['patient_id'] as num).toInt(),
-  appointmentDate: DateTime.parse(json['appointment_date'] as String),
+  appointmentDate:
+      json['appointment_date'] == null
+          ? null
+          : DateTime.parse(json['appointment_date'] as String),
   status: json['status'] as String,
   patient:
       json['patient'] == null
@@ -31,9 +33,8 @@ Appointment _$AppointmentFromJson(Map<String, dynamic> json) => Appointment(
 Map<String, dynamic> _$AppointmentToJson(Appointment instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'doctor_id': instance.doctorId,
       'patient_id': instance.patientId,
-      'appointment_date': instance.appointmentDate.toIso8601String(),
+      'appointment_date': instance.appointmentDate?.toIso8601String(),
       'status': instance.status,
       'patient': instance.patient?.toJson(),
       'doctor': instance.doctor?.toJson(),

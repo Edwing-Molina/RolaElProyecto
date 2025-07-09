@@ -10,14 +10,11 @@ class Appointment {
   @JsonKey(name: 'id')
   final int? id;
 
-  @JsonKey(name: 'doctor_id')
-  final int doctorId;
-
   @JsonKey(name: 'patient_id')
   final int patientId;
 
   @JsonKey(name: 'appointment_date')
-  final DateTime appointmentDate;
+  final DateTime? appointmentDate;
 
   @JsonKey(name: 'status')
   final String status;
@@ -34,7 +31,6 @@ class Appointment {
 
   Appointment({
     this.id,
-    required this.doctorId,
     required this.patientId,
     required this.appointmentDate,
     required this.status,
