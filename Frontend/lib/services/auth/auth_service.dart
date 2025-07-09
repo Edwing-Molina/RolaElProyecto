@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../base_service.dart';
+import '../app_environment.dart';
 import '../../models/models.dart';
 
 class AuthService extends BaseService {
@@ -11,15 +12,36 @@ class AuthService extends BaseService {
 
   Future<User> login(String email, String password) async {
     try {
-      final response = await http.post(
-        Uri.parse('${BaseService.baseUrl}/mobile/login'),
-        headers: headers,
-        body: json.encode({
-          'email': email,
-          'password': password,
-          'device_name': 'mobile_app',
-        }),
+      final url = '${BaseService.baseUrl}/mobile/login';
+      AppEnvironment.printDebug('=== LOGIN ATTEMPT ===');
+      AppEnvironment.printDebug('Full URL: $url');
+      AppEnvironment.printDebug('Base URL: ${BaseService.baseUrl}');
+      AppEnvironment.printDebug('Email: $email');
+      AppEnvironment.printDebug(
+        'Platform: ${AppEnvironment.isWeb ? "Web" : "Mobile"}',
       );
+
+      final body = json.encode({
+        'email': email,
+        'password': password,
+        'device_name': 'mobile_app',
+      });
+
+      AppEnvironment.printDebug('Request body: $body');
+
+      final response = await http
+          .post(Uri.parse(url), headers: headers, body: body)
+          .timeout(
+            const Duration(seconds: 30),
+            onTimeout: () {
+              throw Exception(
+                'Tiempo de espera agotado. Verifica tu conexión a internet.',
+              );
+            },
+          );
+
+      AppEnvironment.printDebug('Response status: ${response.statusCode}');
+      AppEnvironment.printDebug('Response body: ${response.body}');
 
       final apiResponse = handleResponse<Map<String, dynamic>>(
         response,
@@ -41,8 +63,30 @@ class AuthService extends BaseService {
 
       return user;
     } catch (e) {
-      print('Error detallado en login: $e');
-      throw Exception('Error al iniciar sesión: ${e.toString()}');
+      AppEnvironment.printDebug('Error detallado en login: $e');
+
+      // Manejo específico de errores
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('Failed host lookup')) {
+        throw Exception(
+          'No se puede conectar al servidor. Verifica que Laragon esté ejecutándose y el dominio "sistema-citas-medicas.test" esté configurado.',
+        );
+      } else if (e.toString().contains('Tiempo de espera')) {
+        throw Exception(
+          'Tiempo de espera agotado. El servidor está tardando demasiado en responder.',
+        );
+      } else if (e.toString().contains('No autorizado') ||
+          e.toString().contains('401')) {
+        throw Exception('Email o contraseña incorrectos');
+      } else if (e.toString().contains('400')) {
+        throw Exception('Datos de login inválidos');
+      } else if (e.toString().contains('500')) {
+        throw Exception(
+          'Error en el servidor. Verifica la configuración del backend.',
+        );
+      } else {
+        throw Exception('Error al iniciar sesión: ${e.toString()}');
+      }
     }
   }
 
@@ -55,17 +99,26 @@ class AuthService extends BaseService {
     String? cedula,
   }) async {
     try {
-      final response = await http.post(
-        Uri.parse('${BaseService.baseUrl}/register'),
-        headers: headers,
-        body: json.encode({
-          'name': nombre,
-          'phone': telefono,
-          'email': email,
-          'password': password,
-          "password_confirmation": passwordConfirmation,
-        }),
-      );
+      final response = await http
+          .post(
+            Uri.parse('${BaseService.baseUrl}/register'),
+            headers: headers,
+            body: json.encode({
+              'name': nombre,
+              'phone': telefono,
+              'email': email,
+              'password': password,
+              "password_confirmation": passwordConfirmation,
+            }),
+          )
+          .timeout(
+            const Duration(seconds: 30),
+            onTimeout: () {
+              throw Exception(
+                'Tiempo de espera agotado. Verifica tu conexión a internet.',
+              );
+            },
+          );
 
       final apiResponse = handleResponse<Map<String, dynamic>>(
         response,
@@ -124,11 +177,15 @@ class AuthService extends BaseService {
     return token != null;
   }
 
-  Future<void> _saveAuthData(String token, User user, String role) async {
+  Future<void> saveAuthData(String token, User user, String role) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, token);
     await prefs.setString(_userKey, json.encode(user.toJson()));
     await prefs.setString(_roleKey, role);
+  }
+
+  Future<void> _saveAuthData(String token, User user, String role) async {
+    await saveAuthData(token, user, role);
   }
 
   Future<void> _clearAuthData() async {

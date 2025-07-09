@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/services.dart';
+import '../../services/app_environment.dart';
 import '../../core/constants/app_colors.dart';
 import '../../widgets/common/gradient_background.dart';
 import '../../widgets/common/logo_section.dart';
@@ -47,10 +48,24 @@ class _ScreenLoginState extends State<ScreenLogin> {
       }
     } catch (e) {
       if (mounted) {
+        String errorMessage = 'Error al iniciar sesión';
+
+        if (e.toString().contains('Tiempo de espera agotado')) {
+          errorMessage =
+              'Tiempo de espera agotado. Verifica tu conexión a internet.';
+        } else if (e.toString().contains('No autorizado')) {
+          errorMessage = 'Email o contraseña incorrectos';
+        } else if (e.toString().contains('conexión')) {
+          errorMessage = 'Error de conexión. Verifica tu internet.';
+        } else {
+          errorMessage = e.toString().replaceAll('Exception: ', '');
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al iniciar sesión: ${e.toString()}'),
+            content: Text(errorMessage),
             backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
           ),
         );
       }
@@ -83,6 +98,8 @@ class _ScreenLoginState extends State<ScreenLogin> {
                     height: MediaQuery.of(context).size.height * 0.25,
                     child: const LogoSection(),
                   ),
+                  // Mock service indicator (solo en debug)
+                  if (AppEnvironment.useMockServices) _buildMockIndicator(),
                   // Form container responsive - removido Expanded
                   _buildFormContainer(),
                   // Spacer para empujar el contenido hacia arriba
@@ -257,6 +274,38 @@ class _ScreenLoginState extends State<ScreenLogin> {
                   fontWeight: FontWeight.w600,
                   fontSize: 15,
                 ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMockIndicator() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.orange.shade100,
+        border: Border.all(color: Colors.orange.shade300),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.warning_amber_rounded,
+            color: Colors.orange.shade700,
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'MODO TESTING: Usa ${AppEnvironment.mockEmail} / ${AppEnvironment.mockPassword}',
+              style: TextStyle(
+                color: Colors.orange.shade700,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),

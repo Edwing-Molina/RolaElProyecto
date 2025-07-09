@@ -1,6 +1,7 @@
 import 'auth/auth_service.dart';
 import 'profile/profile_service.dart';
 import 'cita/service_citas.dart';
+import 'app_environment.dart';
 
 class ServiceLocator {
   static final ServiceLocator _instance = ServiceLocator._internal();
@@ -40,7 +41,12 @@ final ServiceLocator serviceLocator = ServiceLocator();
 
 /// Aquí se inicializan todos los servicios de la aplicación para que puedan ser utilizados en cualquier parte de la app.
 Future<void> setupServices() async {
-  serviceLocator.registerSingleton<AuthService>(AuthService());
+  if (AppEnvironment.useMockServices) {
+    AppEnvironment.printDebug('Usando servicios mock para testing');
+  } else {
+    serviceLocator.registerSingleton<AuthService>(AuthService());
+  }
+
   serviceLocator.registerSingleton<ProfileService>(ProfileService());
   serviceLocator.registerSingleton<ServiceCitas>(ServiceCitas());
 }

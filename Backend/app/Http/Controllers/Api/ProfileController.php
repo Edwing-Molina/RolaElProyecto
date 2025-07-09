@@ -37,7 +37,7 @@ class ProfileController extends Controller
 
         if ($user->doctor) {
             $relations['doctor'] = $user->doctor;
-            $relations['specialties'] = $user->doctor->specialtys()->get()->map(function ($specialty) {
+            $relations['specialtys'] = $user->doctor->specialtys()->get()->map(function ($specialty) {
                 return [
                     'id' => $specialty->id,
                     'name' => $specialty->name,

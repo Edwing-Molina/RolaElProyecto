@@ -1,16 +1,31 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 class AppConfig {
   static const String environment = 'development';
-  static const Map<String, String> baseUrls = {
-    'development':
-        'http://192.168.1.65:8000/api',
-    'production': 'https://servidor-produccion.com/api',
+
+  // URLs para diferentes plataformas
+  static const Map<String, Map<String, String>> platformUrls = {
+    'development': {
+      'web': 'http://sistema-citas-medicas.test/api',
+      'mobile': 'http://192.168.1.177/sistema-citas-medicas/Backend/public/api',
+    },
+    'production': {
+      'web': 'https://servidor-produccion.com/api',
+      'mobile': 'https://servidor-produccion.com/api',
+    },
   };
 
-  static String get baseUrl => baseUrls[environment]!;
+  static String get baseUrl {
+    final envUrls = platformUrls[environment]!;
+
+    if (kIsWeb) {
+      return envUrls['web']!;
+    } else {
+      return envUrls['mobile']!;
+    }
+  }
 
   static const bool debugMode = true;
-
   static const int connectionTimeout = 30000;
   static const int receiveTimeout = 30000;
 }
-//192.168.1.254/sistema-citas-medicas/Backend/public
