@@ -67,6 +67,23 @@ class GridMenu extends StatelessWidget {
         'subtitle': 'Encuentra especialistas y agenda tu cita',
         'route': '/busqueda',
       });
+
+      items.add({
+        'icon': Icons.medical_services,
+        'title': 'Historial Médico',
+        'subtitle': 'Consulta tu historial clínico',
+        'route': '/historial-medico',
+      });
+    }
+
+    if (userRole.toLowerCase() == 'doctor' ||
+        userRole.toLowerCase() == 'medico') {
+      items.add({
+        'icon': Icons.schedule,
+        'title': 'Patrones de Trabajo',
+        'subtitle': 'Configurar horarios y disponibilidad',
+        'route': '/patrones-trabajo',
+      });
     }
 
     // Tarjeta de perfil (todos los roles)

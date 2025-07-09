@@ -11,6 +11,7 @@ class CustomTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final Widget? suffixIcon;
   final int? maxLines;
+  final bool readOnly;
 
   const CustomTextField({
     super.key,
@@ -22,6 +23,7 @@ class CustomTextField extends StatelessWidget {
     this.validator,
     this.suffixIcon,
     this.maxLines = 1,
+    this.readOnly = false,
   });
 
   @override
@@ -35,6 +37,7 @@ class CustomTextField extends StatelessWidget {
             obscureText: obscureText,
             keyboardType: keyboardType,
             maxLines: maxLines,
+            readOnly: readOnly, // Aplicar propiedad readOnly
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: const TextStyle(color: AppColors.iconGray),
@@ -60,7 +63,6 @@ class CustomTextField extends StatelessWidget {
             ),
             validator: validator,
           ),
-          // Icono
           Positioned(
             left: 15,
             top: 14,

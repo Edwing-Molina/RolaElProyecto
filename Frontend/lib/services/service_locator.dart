@@ -49,6 +49,7 @@ Future<void> setupServices() async {
 
   serviceLocator.registerSingleton<ProfileService>(ProfileService());
   serviceLocator.registerSingleton<ServiceCitas>(ServiceCitas());
+  
 }
 
 extension ServiceLocatorExtensions on ServiceLocator {

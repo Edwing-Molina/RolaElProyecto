@@ -40,6 +40,9 @@ class Patient {
   @JsonKey(name: 'user')
   final User? user;
 
+  @JsonKey(name: 'description')
+  final String? description;
+
   Patient({
     this.id,
     required this.userId,
@@ -51,6 +54,7 @@ class Patient {
     this.nssNumber,
     this.deletedAt,
     this.user,
+    this.description,
   });
 
   // Métodos para conversión de fechas
