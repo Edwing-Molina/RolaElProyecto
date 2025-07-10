@@ -39,7 +39,7 @@ class _WorkPatternScreenState extends State<WorkPatternScreen> {
   bool _isActive = true;
   bool _isLoading = false;
   bool _horariosGenerados = false;
-
+  bool _showInactive = true;
   List<DoctorWorkPattern> _workPatterns = [];
 
   @override
@@ -287,6 +287,10 @@ class _WorkPatternScreenState extends State<WorkPatternScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final displayedPatterns =
+        _showInactive
+            ? _workPatterns
+            : _workPatterns.where((p) => p.isActive).toList();
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -472,15 +476,39 @@ class _WorkPatternScreenState extends State<WorkPatternScreen> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    if (_workPatterns.isEmpty)
+
+                    if (_workPatterns.isNotEmpty)
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: doradoUady,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _showInactive = !_showInactive;
+                          });
+                        },
+                        child: Text(
+                          _showInactive
+                              ? 'Ocultar patrones inactivos'
+                              : 'Mostrar patrones inactivos',
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    const SizedBox(height: 24),
+                    if (displayedPatterns.isEmpty)
                       const Text('No hay patrones de trabajo.')
                     else
                       ListView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        itemCount: _workPatterns.length,
+                        itemCount: displayedPatterns.length,
                         itemBuilder: (context, index) {
-                          final p = _workPatterns[index];
+                          final p = displayedPatterns[index];
                           return Card(
                             margin: const EdgeInsets.symmetric(vertical: 6),
                             shape: RoundedRectangleBorder(

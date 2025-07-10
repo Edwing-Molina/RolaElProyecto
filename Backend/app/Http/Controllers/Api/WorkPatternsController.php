@@ -9,7 +9,9 @@ use App\Enums\DayOfWeek;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Appointment;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-
+use App\Models\AvailableSchedule;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class WorkPatternsController extends Controller
 {
@@ -98,23 +100,65 @@ class WorkPatternsController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $user = $request->user();
+    $user = $request->user();
+    $doctor = $user->doctor;
 
-        $doctor = $user->doctor;
-        if (!$doctor) {
-            return response()->json(['message' => 'Doctor no encontrado para el usuario autenticado.'], 403);
+    if (!$doctor) {
+        return response()->json(['message' => 'Doctor no encontrado para el usuario autenticado.'], 403);
+    }
+
+    $workPattern = DoctorWorkPattern::where('id', $id)
+        ->where('doctor_id', $doctor->id)
+        ->first();
+
+    if (!$workPattern) {
+        return response()->json(['message' => 'Patrón de trabajo no encontrado o no pertenece al doctor autenticado.'], 404);
+    }
+
+    $workPattern->update(['is_active' => false]);
+
+    // Cancelar horarios disponibles relacionados
+    if (!$workPattern->start_date_effective) {
+        return response()->json(['message' => 'Fecha de inicio no definida en el patrón de trabajo'], 400);
+    }
+        try {
+            $startDate = Carbon::parse($workPattern->start_date_effective)->toDateString();
+        } catch (\Exception $e) {
+            Log::error('Error al parsear start_date_effective: ' . $e->getMessage());
+            return response()->json(['message' => 'Error al procesar fecha de inicio del patrón.'], 500);
         }
 
-        $workPattern = DoctorWorkPattern::where('id', $id)->where('doctor_id', $doctor->id)->first();
-
-        if (!$workPattern) {
-            return response()->json(['message' => 'Patrón de trabajo no encontrado o no pertenece al doctor autenticado.'], 404);
+    try {
+            $endDate = $workPattern->end_date_effective
+                ? Carbon::parse($workPattern->end_date_effective)->toDateString()
+                : $startDate;
+        } catch (\Exception $e) {
+            Log::error('Error al parsear end_date_effective: ' . $e->getMessage());
+            $endDate = $startDate;
         }
 
-        $workPattern->update(['is_active' => false]);
+        $dayOfWeek = $workPattern->day_of_week;
+
+        if ($dayOfWeek instanceof \App\Enums\DayOfWeek) {
+            $dayOfWeek = $dayOfWeek->value;
+        }
+
+        Log::info("Cancelando horarios entre $startDate y $endDate en el día: $dayOfWeek");
+
+        // Cancelar horarios disponibles sin citas activas
+        $horariosCancelados = AvailableSchedule::where('doctor_id', $doctor->id)
+            ->where('clinic_id', $workPattern->clinic_id)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->whereRaw('DAYNAME(date) = ?', [$dayOfWeek])
+            ->whereDoesntHave('cite', function ($q) {
+                $q->whereNotIn('status', ['cancelada']);
+            })
+            ->update(['available' => false]);
+
+        Log::info("Total de horarios cancelados: $horariosCancelados");
 
         return response()->json([
-            'message' => 'Patrón de trabajo desactivado exitosamente.',
+            'message' => 'Patrón de trabajo desactivado exitosamente y horarios libres actualizados.',
             'data' => $workPattern
         ], 200);
     }
