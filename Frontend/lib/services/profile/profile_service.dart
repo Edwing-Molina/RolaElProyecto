@@ -8,13 +8,18 @@ import '../../models/models.dart';
 class ProfileService extends BaseService {
   AuthService get _authService => serviceLocator.get<AuthService>();
 
-  Future<ApiResponse<User>> updateProfile(Map<String, dynamic> profileData) async {
+  Future<ApiResponse<User>> updateProfile(
+    Map<String, dynamic> profileData,
+  ) async {
     try {
       final token = await _authService.getToken();
       if (token == null) throw Exception('No hay token de autenticación');
 
       final url = Uri.parse('${BaseService.baseUrl}/me');
       final body = json.encode(profileData);
+
+      // Debug: Log del body enviado
+      print('Profile update body: $body');
 
       final response = await http.put(
         url,
@@ -23,6 +28,10 @@ class ProfileService extends BaseService {
       );
 
       final responseData = json.decode(response.body);
+
+      // Debug: Log de la respuesta
+      print('Profile update response: ${response.statusCode}');
+      print('Profile update response body: ${response.body}');
 
       if (response.statusCode == 200 && responseData['data'] != null) {
         return ApiResponse<User>(
@@ -34,9 +43,10 @@ class ProfileService extends BaseService {
         return ApiResponse<User>(
           success: false,
           message: responseData['message'] ?? 'Error al actualizar perfil',
-          errors: responseData['errors'] != null
-              ? List<String>.from(responseData['errors'])
-              : null,
+          errors:
+              responseData['errors'] != null
+                  ? List<String>.from(responseData['errors'])
+                  : null,
         );
       }
     } catch (e) {
@@ -102,24 +112,22 @@ class ProfileService extends BaseService {
     String? name,
     String? phone,
     String? description,
-    required String licenseNumber,
     required List<int> specialtyIds,
-    required List<int> clinicIds,
+    required List<Map<String, dynamic>>
+    clinics, // Cambio: ahora incluye consultorio
   }) {
     final Map<String, dynamic> doctorData = {
       'description': description,
-      'license_number': licenseNumber,
-      'specialty_ids': specialtyIds,
-      'clinic_ids': clinicIds,
+      'clinics': clinics, // Formato: [{'clinic_id': 1, 'office_number': '15'}]
     };
 
     final Map<String, dynamic> profile = {
       'name': name,
       'phone': phone,
       'doctor': doctorData,
+      'specialty_ids': specialtyIds, // Mover specialty_ids al nivel raíz
     };
 
     return profile;
   }
 }
-

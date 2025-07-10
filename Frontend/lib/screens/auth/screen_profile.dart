@@ -18,6 +18,7 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
   bool _isLoading = false;
   User? _usuario;
   List<Specialty> _specialties = [];
+  List<ClinicInfo> _clinics = [];
 
   @override
   void initState() {
@@ -36,19 +37,30 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
         _usuario = response.data;
 
         // Mapear especialidades desde el campo "specialtys" devuelto por el backend
-       final userJson = _usuario?.toJson();
-    final specialtyList = userJson?['specialtys'] as List?;
+        final userJson = _usuario?.toJson();
+        final specialtyList = userJson?['specialtys'] as List?;
 
         if (specialtyList != null) {
-          _specialties = specialtyList.map((e) => Specialty.fromJson(e)).toList();
+          _specialties =
+              specialtyList.map((e) => Specialty.fromJson(e)).toList();
+        }
+
+        // Mapear clínicas desde el campo "clinics" devuelto por el backend
+        final clinicList = userJson?['clinics'] as List?;
+        if (clinicList != null) {
+          _clinics = clinicList.map((e) => ClinicInfo.fromJson(e)).toList();
         }
 
         // DEBUG
         final doctor = _usuario?.doctor;
         debugPrint('Doctor description: ${doctor?.description}');
         debugPrint('Doctor license: ${doctor?.licenseNumber}');
-        debugPrint('Especialidades (specialtys): ${_specialties.map((s) => s.name).toList()}');
-        debugPrint('Clínicas: ${doctor?.clinics?.map((c) => c.clinic?.name).toList()}');
+        debugPrint(
+          'Especialidades (specialtys): ${_specialties.map((s) => s.name).toList()}',
+        );
+        debugPrint(
+          'Clínicas: ${doctor?.clinics?.map((c) => c.clinic?.name).toList()}',
+        );
       });
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -158,9 +170,15 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
                   if (patient.bloodType != null)
                     _buildDetailRow('Tipo de Sangre', patient.bloodType!),
                   if (patient.emergencyContactName != null)
-                    _buildDetailRow('Contacto de Emergencia', patient.emergencyContactName!),
+                    _buildDetailRow(
+                      'Contacto de Emergencia',
+                      patient.emergencyContactName!,
+                    ),
                   if (patient.emergencyContactPhone != null)
-                    _buildDetailRow('Tel. de Emergencia', patient.emergencyContactPhone!),
+                    _buildDetailRow(
+                      'Tel. de Emergencia',
+                      patient.emergencyContactPhone!,
+                    ),
                   if (patient.nssNumber != null)
                     _buildDetailRow('Número NSS', patient.nssNumber!),
                 ],
@@ -168,11 +186,9 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
                 if (doctor != null) ...[
                   _buildSectionTitle('Información del Doctor'),
 
-                  if (doctor.description != null && doctor.description!.isNotEmpty)
+                  if (doctor.description != null &&
+                      doctor.description!.isNotEmpty)
                     _buildDetailRow('Descripción', doctor.description!),
-
-                  if (doctor.licenseNumber != null && doctor.licenseNumber!.isNotEmpty)
-                    _buildDetailRow('Número de Licencia', doctor.licenseNumber!),
 
                   _buildDetailRow(
                     'Especialidades',
@@ -180,15 +196,9 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
                         ? _specialties.map((s) => s.name).join(', ')
                         : 'No asignadas',
                   ),
-                  _buildDetailRow(
-                    'Clínicas Asociadas',
-                    (doctor.clinics != null && doctor.clinics!.isNotEmpty)
-                        ? doctor.clinics!
-                            .where((c) => c.clinic != null)
-                            .map((c) => c.clinic!.name)
-                            .join(', ')
-                        : 'No asignadas',
-                  ),
+
+                  // Mostrar clínicas con consultorios
+                  ..._buildClinicInfo(),
                 ],
 
                 const SizedBox(height: 20),
@@ -236,17 +246,33 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: const TextStyle(
-                color: AppColors.uadyBlue,
-                fontSize: 16,
-              ),
+              style: const TextStyle(color: AppColors.uadyBlue, fontSize: 16),
             ),
           ),
         ],
       ),
     );
   }
+
+  List<Widget> _buildClinicInfo() {
+    if (_clinics.isEmpty) {
+      return [_buildDetailRow('Clínicas', 'No asignadas')];
+    }
+
+    List<Widget> widgets = [];
+    for (int i = 0; i < _clinics.length; i++) {
+      final clinic = _clinics[i];
+      widgets.add(
+        _buildDetailRow(i == 0 ? 'Clínica' : 'Clínica ${i + 1}', clinic.name),
+      );
+      if (clinic.officeNumber != null && clinic.officeNumber!.isNotEmpty) {
+        widgets.add(_buildDetailRow('Consultorio', clinic.officeNumber!));
+      }
+      widgets.add(_buildDetailRow('Dirección', clinic.address));
+      if (i < _clinics.length - 1) {
+        widgets.add(const SizedBox(height: 10));
+      }
+    }
+    return widgets;
+  }
 }
-
-
-
