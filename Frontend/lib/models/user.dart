@@ -1,6 +1,8 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'doctor.dart';
 import 'patient.dart';
+import 'specialty.dart';
+import 'doctor_clinic.dart';
 
 part 'user.g.dart';
 
@@ -37,6 +39,13 @@ class User {
   @JsonKey(name: 'patient')
   final Patient? patient;
 
+  // Datos adicionales para doctores (vienen directamente en la respuesta)
+  @JsonKey(name: 'specialtys')
+  final List<Specialty>? specialties;
+
+  @JsonKey(name: 'clinics')
+  final List<DoctorClinic>? clinics;
+
   User({
     required this.id,
     required this.name,
@@ -46,6 +55,8 @@ class User {
     this.rememberToken,
     this.doctor,
     this.patient,
+    this.specialties,
+    this.clinics,
   });
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);

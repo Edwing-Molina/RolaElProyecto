@@ -84,4 +84,34 @@ class ServiceCitas extends BaseService {
       ),
     );
   }
+
+  Future<ApiResponse<void>> cancelarCita(int appointmentId) async {
+    final token = await _authService.getToken();
+    if (token == null) throw Exception('Token no disponible');
+
+    final url = Uri.parse(
+      '${BaseService.baseUrl}/patient-appointments/$appointmentId', // Ajusta la ruta si es diferente
+    );
+
+    final response = await http.put(
+      url,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode({}), // O null si el backend acepta sin body
+    );
+
+    print('Status code: ${response.statusCode}');
+    print('Response body: ${response.body}');
+
+    return handleResponse(
+      response,
+      (data) => ApiResponse<void>(
+        success: true,
+        data: null,
+        message: data['message'] ?? 'Cita cancelada exitosamente',
+      ),
+    );
+  }
 }

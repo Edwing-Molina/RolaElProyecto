@@ -7,8 +7,8 @@ class AppConfig {
   static const Map<String, Map<String, String>> platformUrls = {
     'development': {
       // Para desarrollo web (Flutter web)
-      'web': 'http://sistema-citas-medicas.test/api',
-      // Para desarrollo móvil (Android/iOS)
+      'web': 'http://localhost:8000/api',
+      // Para desarrollo móvil (Android/iOS) - mismo dominio local
       'mobile': 'http://192.168.1.177/sistema-citas-medicas/Backend/public/api',
     },
     'production': {
@@ -32,8 +32,5 @@ class AppConfig {
   static const int receiveTimeout = 30000;
 }
 
-// URLs de referencia según tu configuración de Laragon:
-// - Desarrollo local (artisan serve): http://127.0.0.1:8000/api
-// - Laragon virtual host: http://192.168.1.177/sistema-citas-medicas/Backend/public/api
-// - Dominio local si configuras: http://sistema-citas-medicas.test/api
-// para emi: http://sistema-citas-medicas.test/api
+//192.168.1.254/sistema-citas-medicas/Backend/public o public.test 192.168.1.233
+//http://192.168.1.177/sistema-citas-mesdicas/Backend/public/api

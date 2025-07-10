@@ -21,6 +21,14 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
       json['patient'] == null
           ? null
           : Patient.fromJson(json['patient'] as Map<String, dynamic>),
+  specialties:
+      (json['specialtys'] as List<dynamic>?)
+          ?.map((e) => Specialty.fromJson(e as Map<String, dynamic>))
+          .toList(),
+  clinics:
+      (json['clinics'] as List<dynamic>?)
+          ?.map((e) => DoctorClinic.fromJson(e as Map<String, dynamic>))
+          .toList(),
 );
 
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
@@ -30,4 +38,6 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
   'phone': instance.phone,
   'doctor': instance.doctor?.toJson(),
   'patient': instance.patient?.toJson(),
+  'specialtys': instance.specialties?.map((e) => e.toJson()).toList(),
+  'clinics': instance.clinics?.map((e) => e.toJson()).toList(),
 };

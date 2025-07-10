@@ -1,6 +1,7 @@
 import 'auth/auth_service.dart';
 import 'profile/profile_service.dart';
 import 'cita/service_citas.dart';
+import 'specialty/specialty_service.dart';
 import 'app_environment.dart';
 
 class ServiceLocator {
@@ -12,7 +13,7 @@ class ServiceLocator {
 
   get busquedaService => null;
 
-  get specialtyService => null;
+  get specialtyService => get<SpecialtyService>();
 
   void registerSingleton<T>(T service) {
     _services[T] = service;
@@ -47,13 +48,18 @@ Future<void> setupServices() async {
     serviceLocator.registerSingleton<AuthService>(AuthService());
   }
 
+  final authService = serviceLocator.get<AuthService>();
+
   serviceLocator.registerSingleton<ProfileService>(ProfileService());
   serviceLocator.registerSingleton<ServiceCitas>(ServiceCitas());
-  
+  serviceLocator.registerSingleton<SpecialtyService>(
+    SpecialtyService(authService),
+  );
 }
 
 extension ServiceLocatorExtensions on ServiceLocator {
   AuthService get authService => get<AuthService>();
   ProfileService get profileService => get<ProfileService>();
   ServiceCitas get serviceCitas => get<ServiceCitas>();
+  SpecialtyService get specialtyService => get<SpecialtyService>();
 }

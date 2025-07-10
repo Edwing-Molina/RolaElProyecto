@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $userPatient = User::factory()->create([
-            'name' => 'Test User',
+            'name' => 'Edgar cambranes',
             'email' => 'test@example.com',
             'phone' => '9999999999',
             'password' => Hash::make('password'),
@@ -33,7 +33,7 @@ class UserSeeder extends Seeder
         $secondUserPatient->assignRole('patient');
         
         $userDoctor = User::factory()->create([
-            'name' => 'Test User Doctor',
+            'name' => 'Edwing molina',
             'email' => 'testDoctor@example.com',
             'phone' => '9999999998',
             'password' => Hash::make('password'),

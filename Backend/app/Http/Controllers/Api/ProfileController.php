@@ -43,6 +43,16 @@ class ProfileController extends Controller
                     'name' => $specialty->name,
                 ];
             });
+            
+            // Agregar clínicas y consultorios del doctor
+            $relations['clinics'] = $user->doctor->clinics()->get()->map(function ($clinic) {
+                return [
+                    'id' => $clinic->id,
+                    'name' => $clinic->name,
+                    'address' => $clinic->address,
+                    'office_number' => $clinic->pivot->office_number,
+                ];
+            });
         }
 
         return response()->json([
@@ -57,6 +67,9 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         $user = $request->user();
+
+        // Debug: Log de los datos recibidos
+        Log::info('Profile update request:', $request->all());
 
         $user->update($request->only(['name', 'phone']));
 
@@ -77,10 +90,12 @@ class ProfileController extends Controller
         }
 
         if ($user->doctor) {
-            $user->doctor->update($request->input('doctor', []));
+            $doctorData = $request->input('doctor', []);
+            $user->doctor->update($doctorData);
 
             if ($request->has('specialty_ids')) {
                 $specialtyIds = $request->input('specialty_ids');
+                Log::info('Specialty IDs received:', ['specialty_ids' => $specialtyIds]);
 
                 $validSpecialties = \App\Models\Specialty::whereIn('id', $specialtyIds)->pluck('id')->toArray();
 
@@ -90,13 +105,40 @@ class ProfileController extends Controller
                     ], 422);
                 }
 
+                Log::info('Syncing specialties for doctor:', ['doctor_id' => $user->doctor->id, 'specialty_ids' => $specialtyIds]);
                 $user->doctor->specialtys()->sync($specialtyIds);
+            }
+
+            // Buscar clínicas tanto en el nivel superior como en doctor
+            $clinicsData = $request->input('clinics', $doctorData['clinics'] ?? []);
+            
+            if (!empty($clinicsData)) {
+                $syncData = [];
+
+                foreach ($clinicsData as $clinicData) {
+                    if (isset($clinicData['clinic_id'])) {
+                        $clinic = \App\Models\Clinic::find($clinicData['clinic_id']);
+                        if (!$clinic) {
+                            return response()->json([
+                                'message' => 'Clínica con ID ' . $clinicData['clinic_id'] . ' no encontrada.',
+                            ], 422);
+                        }
+
+                        $syncData[$clinicData['clinic_id']] = [
+                            'office_number' => $clinicData['office_number'] ?? null
+                        ];
+                    }
+                }
+
+                if (!empty($syncData)) {
+                    $user->doctor->clinics()->sync($syncData);
+                }
             }
         }
 
         return response()->json([
             'message' => 'Perfil de usuario actualizado.',
-            'data' => $user->load('patient', 'doctor.specialtys'),
+            'data' => $user->load('patient', 'doctor.specialtys', 'doctor.clinics'),
         ], 200);
     }
 
@@ -127,6 +169,16 @@ class ProfileController extends Controller
                 return [
                     'id' => $specialty->id,
                     'name' => $specialty->name,
+                ];
+            });
+            
+            // Agregar clínicas y consultorios del doctor (sin información sensible)
+            $relations['clinics'] = $doctor->clinics()->get()->map(function ($clinic) {
+                return [
+                    'id' => $clinic->id,
+                    'name' => $clinic->name,
+                    'address' => $clinic->address,
+                    'office_number' => $clinic->pivot->office_number,
                 ];
             });
         }

@@ -41,30 +41,36 @@ class AvailableSchedule extends Model
             ->where('doctor_id', $doctorId)
             ->get();
 
-        $daysMap = [
-            'Monday' => 'Lunes',
-            'Tuesday' => 'Martes',
-            'Wednesday' => 'Miércoles',
-            'Thursday' => 'Jueves',
-            'Friday' => 'Viernes',
-            'Saturday' => 'Sábado',
-            'Sunday' => 'Domingo',
-        ];
+        $generated = [];
 
         foreach ($workPatterns as $pattern) {
             $currentDate = $startDate->copy();
 
             while ($currentDate <= $endDate) {
-                $currentDaySpanish = $daysMap[$currentDate->format('l')] ?? null;
+                $currentDay = $currentDate->format('l'); // Ej: 'Monday'
 
-                if ($currentDaySpanish === $pattern->day_of_week) {
-                    $slotStart = Carbon::instance($pattern->start_time_pattern);
-                    $endTime = Carbon::instance($pattern->end_time_pattern);
+                // Obtener valor string si day_of_week es enum
+                $patternDay = $pattern->day_of_week instanceof \BackedEnum 
+                    ? $pattern->day_of_week->value 
+                    : $pattern->day_of_week;
+
+                // Validar rango efectivo del patrón
+                if (
+                    $currentDate->lt(Carbon::parse($pattern->start_date_effective)) ||
+                    ($pattern->end_date_effective && $currentDate->gt(Carbon::parse($pattern->end_date_effective)))
+                ) {
+                    $currentDate->addDay();
+                    continue;
+                }
+
+                if ($currentDay === $patternDay) {
+                    $slotStart = Carbon::parse($pattern->start_time_pattern->format('H:i:s'));
+                    $endTime = Carbon::parse($pattern->end_time_pattern->format('H:i:s'));
 
                     while ($slotStart->lt($endTime)) {
                         $slotEnd = $slotStart->copy()->addMinutes($pattern->slot_duration_minutes);
 
-                        AvailableSchedule::firstOrCreate([
+                        $schedule = AvailableSchedule::firstOrCreate([
                             'doctor_id' => $pattern->doctor_id,
                             'clinic_id' => $pattern->clinic_id,
                             'date' => $currentDate->toDateString(),
@@ -74,6 +80,8 @@ class AvailableSchedule extends Model
                             'available' => true,
                         ]);
 
+                        $generated[] = $schedule;
+
                         $slotStart->addMinutes($pattern->slot_duration_minutes);
                     }
                 }
@@ -81,6 +89,8 @@ class AvailableSchedule extends Model
                 $currentDate->addDay();
             }
         }
+
+        return $generated;
     }
 
     public static function filter($filters)
