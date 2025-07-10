@@ -45,7 +45,9 @@
 - **PUT** `/me`  
   **Descripción:** Actualiza la información del perfil del usuario autenticado.  
   **Middleware:** `auth:sanctum`
-  **Formato JSON:**
+
+  **Formato JSON para Paciente:**
+
 ```json
 {
     "name": "Nuevo nombre del paciente",
@@ -53,24 +55,40 @@
     "patient": {
         "description": "Nueva descripción del paciente",
         "birth": "1990-01-01",
-        "gender": "Femenino",
+        "gender": "masculino",
         "blood_type": "A+",
         "emergency_contact_name": "Contacto Emergencia",
         "emergency_contact_phone": "0987654321",
         "nss_number": "987654321"
     }
 }
+```
 
+  **Formato JSON para Doctor:**
+
+```json
 {
     "name": "Nuevo Nombre del Doctor",
+    "phone": "1234567890",
     "doctor": {
-        "description": "Nueva descripción del doctor",
-        "license_number": "123456",
-        "profile_picture_url": "https://ejemplo.com/perfil.jpg"
+        "description": "Nueva descripción del doctor"
     },
-    "specialty_ids": [1,2]
+    "specialty_ids": [1, 2, 3],
+    "clinics": [
+        {
+            "clinic_id": 1,
+            "office_number": "15"
+        }
+    ]
 }
 ```
+
+  **Notas importantes:**
+
+- `specialty_ids`: Array de IDs de especialidades (requerido para doctores, debe enviarse en el nivel raíz del JSON)
+- `clinics`: Array con información de clínicas y número de consultorio
+- Los campos `name` y `phone` se actualizan directamente en el usuario
+- Para `gender` usar valores: "masculino", "femenino", "prefiero no decirlo"
 
 ### Ver otros perfiles
 - **GET** `show/{id}/profile`  
@@ -78,9 +96,11 @@
   **Middleware:** `auth:sanctum`
 
 ### Especialidades
+
 - **GET** `/specialtys`  
   **Descripción:** Lista todas las especialidades disponibles.  
-  **Middleware:** `auth:sanctum`, `role:patient`
+  **Middleware:** `auth:sanctum`
+  **Notas:** Endpoint accesible tanto para pacientes como doctores. Usado para cargar las opciones de especialidades en formularios de edición de perfil.
 
 ### Doctores
 - **GET** `/doctors`  

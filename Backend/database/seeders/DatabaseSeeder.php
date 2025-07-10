@@ -33,6 +33,8 @@ class DatabaseSeeder extends Seeder
 
             ClinicSeeder::class,
 
+            DoctorClinicSeeder::class,
+
             DoctorWorkPatternSeeder::class,
 
             AvailableScheduleSeeder::class,
