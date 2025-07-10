@@ -31,13 +31,18 @@ class ProfileService extends BaseService {
           message: responseData['message'] ?? 'Perfil actualizado exitosamente',
         );
       } else {
-        throw Exception(responseData['message'] ?? 'Error inesperado en la respuesta del backend');
+        return ApiResponse<User>(
+          success: false,
+          message: responseData['message'] ?? 'Error al actualizar perfil',
+          errors: responseData['errors'] != null
+              ? List<String>.from(responseData['errors'])
+              : null,
+        );
       }
     } catch (e) {
       throw Exception('Error al actualizar perfil: $e');
     }
   }
-
 
   Future<ApiResponse<User>> getProfile() async {
     try {
@@ -45,11 +50,11 @@ class ProfileService extends BaseService {
       if (token == null) {
         throw Exception('No hay token de autenticación');
       }
-  
+
       final url = Uri.parse('${BaseService.baseUrl}/me');
 
       final response = await http.get(url, headers: headersWithAuth(token));
-  
+
       return handleResponse(
         response,
         (data) => ApiResponse<User>(
@@ -64,6 +69,9 @@ class ProfileService extends BaseService {
   }
 
   Map<String, dynamic> preparePatientProfileData({
+    String? name,
+    String? phone,
+    String? description,
     required DateTime birthDate,
     required String gender,
     required String bloodType,
@@ -72,6 +80,7 @@ class ProfileService extends BaseService {
     required String nssNumber,
   }) {
     final Map<String, dynamic> patientData = {
+      'description': description,
       'birth': birthDate.toIso8601String().split('T')[0],
       'gender': gender,
       'blood_type': bloodType,
@@ -80,31 +89,37 @@ class ProfileService extends BaseService {
       'nss_number': nssNumber,
     };
 
-    return {'patient': patientData};
+    final Map<String, dynamic> profile = {
+      'name': name,
+      'phone': phone,
+      'patient': patientData,
+    };
+
+    return profile;
   }
 
   Map<String, dynamic> prepareDoctorProfileData({
     String? name,
-    String? email,
     String? phone,
-    String? licenseNumber,
-    String? biography,
-    List<int>? specialtyIds,
-    List<int>? clinicIds,
+    String? description,
+    required String licenseNumber,
+    required List<int> specialtyIds,
+    required List<int> clinicIds,
   }) {
-    final Map<String, dynamic> data = {};
+    final Map<String, dynamic> doctorData = {
+      'description': description,
+      'license_number': licenseNumber,
+      'specialty_ids': specialtyIds,
+      'clinic_ids': clinicIds,
+    };
 
-    // Datos del usuario (tabla users)
-    if (name != null) data['name'] = name;
-    if (email != null) data['email'] = email;
-    if (phone != null) data['phone'] = phone;
+    final Map<String, dynamic> profile = {
+      'name': name,
+      'phone': phone,
+      'doctor': doctorData,
+    };
 
-    // Datos específicos del doctor
-    if (licenseNumber != null) data['license_number'] = licenseNumber;
-    if (biography != null) data['biography'] = biography;
-    if (specialtyIds != null) data['specialty_ids'] = specialtyIds;
-    if (clinicIds != null) data['clinic_ids'] = clinicIds;
-
-    return data;
+    return profile;
   }
 }
+

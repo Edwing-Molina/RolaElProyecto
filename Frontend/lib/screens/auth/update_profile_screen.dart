@@ -65,8 +65,9 @@ class _ScreenEditarPerfilState extends State<ScreenEditarPerfil> {
           _descriptionController.text = doctor.description ?? '';
           _licenseController.text = doctor.licenseNumber ?? '';
           _specialties = doctor.specialties ?? [];
-          _clinics = (doctor.clinics as List).map((c) => Clinic.fromJson(c)).toList();
-
+          _clinics = doctor.clinics != null
+              ? (doctor.clinics as List).map((c) => Clinic.fromJson(c)).toList()
+              : [];
 
           if (_specialties.isNotEmpty) {
             _selectedSpecialtyId = _specialties.first.id.toString();
@@ -78,7 +79,6 @@ class _ScreenEditarPerfilState extends State<ScreenEditarPerfil> {
 
         if (user.patient != null) {
           final patient = user.patient!;
-          _descriptionController.text = patient.description ?? '';
           _selectedGender = _genders.contains(patient.gender) ? patient.gender : null;
           _selectedBloodType = _bloodTypes.contains(patient.bloodType) ? patient.bloodType : null;
           _selectedBirthDate = patient.birth;
@@ -106,29 +106,32 @@ class _ScreenEditarPerfilState extends State<ScreenEditarPerfil> {
     try {
       final perfilService = serviceLocator.profileService;
 
-      final profileData = {
-        'name': _nameController.text.trim(),
-        'phone': _phoneController.text.trim(),
-        if (_usuario?.doctor != null)
-          'doctor': {
-            'description': _descriptionController.text.trim(),
-            'license_number': _licenseController.text.trim(),
-            if (_selectedSpecialtyId != null)
-              'specialty_ids': [int.parse(_selectedSpecialtyId!)],
-            if (_selectedClinicId != null)
-              'clinic_ids': [int.parse(_selectedClinicId!)],
-          },
-        if (_usuario?.patient != null)
-          'patient': {
-            'description': _descriptionController.text.trim(),
-            'birth': _selectedBirthDate?.toIso8601String().split('T')[0],
-            'gender': _selectedGender,
-            'blood_type': _selectedBloodType,
-            'emergency_contact_name': _emergencyNameController.text.trim(),
-            'emergency_contact_phone': _emergencyPhoneController.text.trim(),
-            'nss_number': _nssController.text.trim(),
-          },
-      };
+      Map<String, dynamic> profileData;
+
+      if (_usuario?.doctor != null) {
+        profileData = perfilService.prepareDoctorProfileData(
+          name: _nameController.text.trim(),
+          phone: _phoneController.text.trim(),
+          description: _descriptionController.text.trim(),
+          licenseNumber: _licenseController.text.trim(),
+          specialtyIds: _selectedSpecialtyId != null ? [int.parse(_selectedSpecialtyId!)] : [],
+          clinicIds: _selectedClinicId != null ? [int.parse(_selectedClinicId!)] : [],
+        );
+      } else if (_usuario?.patient != null) {
+        profileData = perfilService.preparePatientProfileData(
+          name: _nameController.text.trim(),
+          phone: _phoneController.text.trim(),
+          description: null,
+          birthDate: _selectedBirthDate!,
+          gender: _selectedGender ?? '',
+          bloodType: _selectedBloodType ?? '',
+          emergencyContactName: _emergencyNameController.text.trim(),
+          emergencyContactPhone: _emergencyPhoneController.text.trim(),
+          nssNumber: _nssController.text.trim(),
+        );
+      } else {
+        throw Exception('Tipo de usuario no soportado');
+      }
 
       final response = await perfilService.updateProfile(profileData);
 
@@ -283,12 +286,6 @@ class _ScreenEditarPerfilState extends State<ScreenEditarPerfil> {
             ],
             if (_usuario?.patient != null) ...[
               const SizedBox(height: 20),
-              CustomTextField(
-                hintText: 'Descripción',
-                icon: Icons.info_outline,
-                controller: _descriptionController,
-              ),
-              const SizedBox(height: 20),
               DropdownButtonFormField<String>(
                 value: _selectedGender,
                 items: _genders
@@ -362,4 +359,3 @@ class _ScreenEditarPerfilState extends State<ScreenEditarPerfil> {
     );
   }
 }
-

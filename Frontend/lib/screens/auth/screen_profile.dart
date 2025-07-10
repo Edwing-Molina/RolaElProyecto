@@ -17,6 +17,7 @@ class ScreenPerfil extends StatefulWidget {
 class _ScreenPerfilState extends State<ScreenPerfil> {
   bool _isLoading = false;
   User? _usuario;
+  List<Specialty> _specialties = [];
 
   @override
   void initState() {
@@ -33,11 +34,20 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
 
       setState(() {
         _usuario = response.data;
-        // DEBUG: Mostrar lo que trae del backend
+
+        // Mapear especialidades desde el campo "specialtys" devuelto por el backend
+       final userJson = _usuario?.toJson();
+    final specialtyList = userJson?['specialtys'] as List?;
+
+        if (specialtyList != null) {
+          _specialties = specialtyList.map((e) => Specialty.fromJson(e)).toList();
+        }
+
+        // DEBUG
         final doctor = _usuario?.doctor;
         debugPrint('Doctor description: ${doctor?.description}');
         debugPrint('Doctor license: ${doctor?.licenseNumber}');
-        debugPrint('Especialidades: ${doctor?.specialties?.map((s) => s.name).toList()}');
+        debugPrint('Especialidades (specialtys): ${_specialties.map((s) => s.name).toList()}');
         debugPrint('Clínicas: ${doctor?.clinics?.map((c) => c.clinic?.name).toList()}');
       });
     } catch (e) {
@@ -166,8 +176,8 @@ class _ScreenPerfilState extends State<ScreenPerfil> {
 
                   _buildDetailRow(
                     'Especialidades',
-                    (doctor.specialties != null && doctor.specialties!.isNotEmpty)
-                        ? doctor.specialties!.map((s) => s.name).join(', ')
+                    _specialties.isNotEmpty
+                        ? _specialties.map((s) => s.name).join(', ')
                         : 'No asignadas',
                   ),
                   _buildDetailRow(
