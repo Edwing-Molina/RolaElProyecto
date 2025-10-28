@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../widgets/widgets.dart';
+import '../../models/appointment.dart';
+import '../../services/services.dart';
+import 'package:intl/intl.dart';
 
 class HistorialMedicoScreen extends StatefulWidget {
   const HistorialMedicoScreen({super.key});
@@ -12,7 +15,7 @@ class HistorialMedicoScreen extends StatefulWidget {
 
 class _HistorialMedicoScreenState extends State<HistorialMedicoScreen> {
   bool isLoading = false;
-  List<Map<String, dynamic>> historialItems = [];
+  List<Appointment> historialItems = [];
 
   @override
   void initState() {
@@ -26,33 +29,17 @@ class _HistorialMedicoScreenState extends State<HistorialMedicoScreen> {
     });
 
     try {
-      // TODO: Implementar servicio para obtener historial médico
-      // final historialService = serviceLocator.get<HistorialService>();
-      // final response = await historialService.getHistorial();
-
-      // Datos de ejemplo mientras se implementa el servicio
-      await Future.delayed(const Duration(seconds: 1));
+      final serviceCitas = serviceLocator.serviceCitas;
+      print('Cargando historial médico...'); // Debug
+      final citas = await serviceCitas.obtenerHistorialMedico();
+      print('Citas recibidas: ${citas.length}'); // Debug
 
       setState(() {
-        historialItems = [
-          {
-            'fecha': '2024-01-15',
-            'doctor': 'Dr. Juan Pérez',
-            'especialidad': 'Cardiología',
-            'diagnostico': 'Consulta de rutina',
-            'tratamiento': 'Medicamento prescrito',
-          },
-          {
-            'fecha': '2024-01-10',
-            'doctor': 'Dra. María González',
-            'especialidad': 'Medicina General',
-            'diagnostico': 'Revisión general',
-            'tratamiento': 'Recomendaciones de salud',
-          },
-        ];
+        historialItems = citas;
         isLoading = false;
       });
     } catch (e) {
+      print('Error al cargar historial: $e'); // Debug
       setState(() {
         isLoading = false;
       });
@@ -132,11 +119,23 @@ class _HistorialMedicoScreenState extends State<HistorialMedicoScreen> {
                       else
                         ...historialItems.map(
                           (item) => HistorialCard(
-                            fecha: item['fecha'],
-                            doctor: item['doctor'],
-                            especialidad: item['especialidad'],
-                            diagnostico: item['diagnostico'],
-                            tratamiento: item['tratamiento'],
+                            fecha:
+                                item.appointmentDate != null
+                                    ? DateFormat(
+                                      'dd/MM/yyyy',
+                                    ).format(item.appointmentDate!)
+                                    : 'Fecha no disponible',
+                            doctor:
+                                item.doctor?.user?.name ??
+                                'Doctor no especificado',
+                            especialidad:
+                                item.doctor?.specialties?.isNotEmpty == true
+                                    ? item.doctor!.specialties!.first.name
+                                    : 'Especialidad no especificada',
+                            estado: item.status,
+                            clinica:
+                                item.availableSchedule?.clinic?.name ??
+                                'Clínica no especificada',
                           ),
                         ),
                     ],
@@ -151,16 +150,16 @@ class HistorialCard extends StatelessWidget {
   final String fecha;
   final String doctor;
   final String especialidad;
-  final String diagnostico;
-  final String tratamiento;
+  final String estado;
+  final String clinica;
 
   const HistorialCard({
     super.key,
     required this.fecha,
     required this.doctor,
     required this.especialidad,
-    required this.diagnostico,
-    required this.tratamiento,
+    required this.estado,
+    required this.clinica,
   });
 
   @override
@@ -224,14 +223,36 @@ class HistorialCard extends StatelessWidget {
           const SizedBox(height: 8),
 
           Text(
-            'Diagnóstico: $diagnostico',
+            'Clínica: $clinica',
             style: const TextStyle(fontSize: 14, color: Colors.black87),
           ),
           const SizedBox(height: 4),
 
-          Text(
-            'Tratamiento: $tratamiento',
-            style: const TextStyle(fontSize: 14, color: Colors.black54),
+          Row(
+            children: [
+              Text(
+                'Estado: ',
+                style: const TextStyle(fontSize: 14, color: Colors.black87),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color:
+                      estado == 'completado'
+                          ? Colors.green.withOpacity(0.1)
+                          : Colors.red.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  estado == 'completado' ? 'Completada' : 'Cancelada',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: estado == 'completado' ? Colors.green : Colors.red,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
